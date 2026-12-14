@@ -23,20 +23,17 @@ var knownProviders = []struct{ name, pkg, goos string }{
 var providerNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 
 // coreCommands are the names in the core's `computer` profile. A provider can't use one of them as its name:
-// `aux4 computer <name>` would run the core command instead (that is why the Windows provider is `win`).
+// `aux4 computer <name>` would run the core command instead.
 var coreCommands = map[string]bool{
-	"providers": true, "info": true, "notes": true, "permissions": true, "screenshot": true, "ocr": true,
-	"wait": true, "read": true, "find": true, "click": true, "move": true, "drag": true, "type": true,
-	"shortcut": true, "scroll": true, "cursor": true, "screen": true, "apps": true, "windows": true,
-	"quit": true, "hide": true, "unhide": true, "open": true, "focus": true, "state": true, "menu": true,
-	"select": true, "set": true, "dialog": true, "window": true, "clipboard": true, "stop": true,
-	"resume": true, "log": true, "conformance": true,
+	"app": true, "window": true, "mouse": true, "keyboard": true, "clipboard": true,
+	"screen": true, "element": true, "menu": true, "dialog": true, "process": true,
+	"provider": true, "state": true, "wait": true, "stop": true, "resume": true, "log": true,
 }
 
 // validateProviderName fails unless name can be a provider name.
 func validateProviderName(name string) {
 	if name == "windows" {
-		fail(map[string]any{"error": "Invalid --provider 'windows': the Windows provider is named 'win' ('windows' is the command that lists windows)"})
+		fail(map[string]any{"error": "Invalid --provider 'windows': the Windows provider is named 'win'"})
 	}
 	if !providerNamePattern.MatchString(name) || coreCommands[name] {
 		fail(map[string]any{"error": fmt.Sprintf("Invalid --provider '%s': use a provider name such as mac, linux or win", name)})
@@ -133,10 +130,10 @@ func installed(name string) bool {
 	return code == 0
 }
 
-// probeProvider calls `aux4 computer <name> info` and classifies the provider.
+// probeProvider calls `aux4 computer <name> provider info` and classifies the provider.
 func probeProvider(name string) probe {
 	p := probe{Name: name, Package: providerPackage(name)}
-	stdout, stderr, code := runAux4(probeTimeout, "computer", name, "info")
+	stdout, stderr, code := runAux4(probeTimeout, "computer", name, "provider", "info")
 	if code != 0 {
 		if !installed(name) {
 			p.Status = "missing"
@@ -197,7 +194,6 @@ func missingError(name string) map[string]any {
 }
 
 // requireProvider fails unless the provider is installed and speaks this core's contract.
-// Providers that predate the contract (no `info`) are allowed through: their contract is unknown.
 func requireProvider(name string, needContract bool) probe {
 	if !needContract {
 		if !installed(name) {
@@ -209,7 +205,7 @@ func requireProvider(name string, needContract bool) probe {
 	switch p.Status {
 	case "missing":
 		fail(missingError(name))
-	case "mismatch":
+	case "mismatch", "legacy":
 		fail(map[string]any{
 			"error":    fmt.Sprintf("Computer provider '%s' (%s) is not compatible: %s. Update both with: aux4 aux4 pkger install aux4/computer %s", name, p.Package, p.Error, p.Package),
 			"provider": name,
@@ -307,7 +303,7 @@ func cmdNotes(args []string) {
 	}
 	validateProviderName(name)
 	pkg := providerPackage(name)
-	stdout, stderr, code := runAux4(probeTimeout, "computer", name, "notes")
+	stdout, stderr, code := runAux4(probeTimeout, "computer", name, "provider", "notes")
 	fmt.Printf("\n## Platform notes: %s (%s)\n\n", name, pkg)
 	if code == 0 && strings.TrimSpace(stdout) != "" {
 		fmt.Print(strings.TrimRight(stdout, "\n") + "\n")
@@ -321,5 +317,5 @@ func cmdNotes(args []string) {
 		fmt.Printf("The installed %s predates the provider contract and has no `notes` command. Run `aux4 computer %s --help` and `aux4 aux4 pkger man %s` for its platform specifics, and update it when you can.\n", pkg, name, pkg)
 		return
 	}
-	fmt.Printf("`aux4 computer %s notes` failed: %s\n", name, strings.TrimSpace(firstNonEmpty(stderr, stdout)))
+	fmt.Printf("`aux4 computer %s provider notes` failed: %s\n", name, strings.TrimSpace(firstNonEmpty(stderr, stdout)))
 }

@@ -1,0 +1,24 @@
+#### Description
+
+Click at screen coordinates or coordinates relative to an app window. Coordinates are screen points, or window-relative with `--app`. Use `--count 2` for a double-click or `--button right` for a secondary click. Use `element click` for an accessibility reference.
+
+#### Usage
+
+```bash
+aux4 computer mouse click [--x <value>] [--y <value>] [--button <value>] [--count <value>] [--app <value>] [--mode <value>] [--provider <value>] [--format <value>]
+```
+
+- `--x`  X coordinate: relative to the app's window with --app (same as 'screen capture --app'), screen points without.
+- `--y`  Y coordinate: relative to the app's window with --app (same as 'screen capture --app'), screen points without.
+- `--button`  left or right (provider default: left).
+- `--count`  Click count (2 for double-click) (provider default: 1).
+- `--app`  Target app; x/y become relative to its window (default: the frontmost app, screen points).
+- `--mode`  auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto).
+- `--provider`  Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER).
+- `--format`  Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.
+
+#### Example
+
+```bash
+aux4 computer mouse click --x 100 --y 200
+```

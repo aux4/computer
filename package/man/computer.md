@@ -4,8 +4,8 @@ Computer-use commands for AI agents. `aux4 computer <command>` runs the command 
 system — `aux4/computer-mac` (`mac`), `aux4/computer-linux` (`linux`) or `aux4/computer-windows` (`win`) — so
 the same commands, flags and JSON work everywhere. `--provider <name>` picks a provider explicitly.
 
-The core also owns what every provider shares: `providers` (what's installed and compatible), the stop switch
-(`stop`, `resume`), the action log (`log`), the conformance suite (`conformance`) and the AI skill
+The core also owns what every provider shares: `provider list` (what's installed and compatible), the stop switch
+(`stop`, `resume`), the action log (`log`), the conformance suite (`provider conformance`) and the AI skill
 (`aux4 ai skill computer prompt`). Provider commands stay available directly as `aux4 computer <provider> <command>`.
 
 #### Usage
@@ -17,7 +17,7 @@ aux4 computer <command> [--provider <mac|linux|win>] [flags]
 #### Example
 
 ```bash
-aux4 computer find "7" --app Calculator
+aux4 computer element find "7" --app Calculator
 ```
 
 ```json

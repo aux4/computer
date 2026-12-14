@@ -16,7 +16,7 @@ rm -rf state
 ### should refuse input after 'aux4 computer stop'
 
 ```execute
-export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" click --x 1 --y 1 2>&1 >/dev/null | tail -1 | jq -c '{stopped, error: (.error | type)}'
+export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" mouse click --x 1 --y 1 2>&1 >/dev/null | tail -1 | jq -c '{stopped, error: (.error | type)}'
 ```
 
 ```expect
@@ -26,7 +26,7 @@ export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; AUX4_
 ### should exit 1 when refusing
 
 ```execute
-export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" type hello --app ThisAppDoesNotExist12345 2>/dev/null; echo "exit=$?"
+export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" keyboard type hello --app ThisAppDoesNotExist12345 2>/dev/null; echo "exit=$?"
 ```
 
 ```expect
@@ -36,7 +36,7 @@ exit=1
 ### should keep read-only commands working
 
 ```execute
-export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; aux4 computer "$AUX4_COMPUTER_PROVIDER" cursor | jq -c '[(.x | type), (.y | type)]'
+export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; aux4 computer "$AUX4_COMPUTER_PROVIDER" mouse cursor | jq -c '[(.x | type), (.y | type)]'
 ```
 
 ```expect
@@ -46,7 +46,7 @@ export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; aux4 
 ### should allow input again after 'aux4 computer resume'
 
 ```execute
-export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; aux4 computer resume > /dev/null; AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" click --x 1 --y 1 | jq -c '{dryRun}'
+export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; aux4 computer resume > /dev/null; AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" mouse click --x 1 --y 1 | jq -c '{dryRun}'
 ```
 
 ```expect
@@ -58,7 +58,7 @@ export AUX4_COMPUTER_STATE_DIR=$PWD/state; aux4 computer stop > /dev/null; aux4 
 ### should refuse input when AUX4_COMPUTER_STOP=1
 
 ```execute
-AUX4_COMPUTER_STATE_DIR=$PWD/state AUX4_COMPUTER_STOP=1 AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" click --x 1 --y 1 2>&1 >/dev/null | tail -1 | jq -c '{stopped}'
+AUX4_COMPUTER_STATE_DIR=$PWD/state AUX4_COMPUTER_STOP=1 AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" mouse click --x 1 --y 1 2>&1 >/dev/null | tail -1 | jq -c '{stopped}'
 ```
 
 ```expect

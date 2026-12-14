@@ -14,7 +14,7 @@ shared stop switch and action log always apply.
 - `state`, `find {text}`, `wait for {text}` — reading the UI.
 - `click on {name}`, `click at {x} {y}`, `type {text}`, `shortcut {keys}` / `press {keys}`, `scroll down {n}` /
   `scroll up {n}`, `drag from {x} {y} to {x} {y}` — input.
-- `menu {path}`, `dialog`, `press {button} dialog button` — menus and dialogs.
+- `menu {path}`, `dialog read`, `press {button} dialog button` — menus and dialogs.
 - `screenshot [{file}]`, `ocr [{text}]` — capture.
 - `clipboard copy`, `clipboard paste {text}`, `clipboard read` — clipboard.
 
@@ -22,9 +22,9 @@ Every verb above (except `clipboard read`) has two forms: a bare one that target
 "<name>"` setting, or the frontmost app / whole screen if the block set none — and one ending in `in {app}` that
 overrides the target for just that line.
 
-`click on {name}` has no direct equivalent on `aux4 computer click` (which only takes coordinates or an element
-ref), so it resolves the label to coordinates with `aux4 computer find` first — `click --app` takes window-relative
-coordinates, so the action picks `find`'s `windowCenter` when an app is set and `center` (screen-absolute) when it
+`click on {name}` has no direct equivalent on `aux4 computer mouse click` (which only takes coordinates or an element
+ref), so it resolves the label to coordinates with `aux4 computer element find` first — `mouse click --app` takes window-relative
+coordinates, so the action picks `element find`'s `windowCenter` when an app is set and `center` (screen-absolute) when it
 is not.
 
 #### Usage

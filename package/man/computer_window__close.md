@@ -8,7 +8,7 @@ It sends input or changes state, so it is refused (exit code `1`, `"stopped": tr
 
 `--mode auto` (default) acts in the background and falls back to real foreground input only when the platform can't do it in the background (the result then has `fallbackReason` and `restored`); `--mode background` returns an error instead; `--mode foreground` always uses real input.
 
-Platform specifics: `aux4 computer notes` and the provider's own page, e.g. `aux4 aux4 man computer mac window close`.
+Platform specifics: `aux4 computer provider notes` and the provider's own page, e.g. `aux4 aux4 man computer mac window close`.
 
 #### Usage
 

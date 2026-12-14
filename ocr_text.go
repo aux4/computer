@@ -15,6 +15,7 @@ import (
 // the frame/center the provider already placed it at (click coordinates). The full entry carries more
 // fields (confidence, match, windowCenter...); json.Unmarshal ignores what it doesn't ask for.
 type ocrMatch struct {
+	Index  int    `json:"-"`
 	Text   string `json:"text"`
 	Center struct {
 		X float64 `json:"x"`
@@ -29,15 +30,16 @@ type ocrMatch struct {
 }
 
 type ocrResponse struct {
+	Menus   []string   `json:"menus"`
 	Matches []ocrMatch `json:"matches"`
 }
 
-// execOcrText runs the provider's ocr command exactly like execPassthrough, except it captures stdout
-// instead of streaming it, so the raw JSON never reaches the terminal. On success (exit 0) stdout is
-// replaced with the --format text rendering; a failure is passed through unchanged (same stderr, same
-// exit code) so error handling stays exactly as it is for the default json format.
-func execOcrText(argv []string) int {
+// Format only successful reads. Preserve provider stderr and exit codes.
+func execObservation(argv []string, render func([]byte) (string, error)) int {
 	cmd := exec.Command(aux4Binary(), argv...)
+	if len(argv) >= 3 && argv[1] == "linux" && argv[2] == "ocr" {
+		cmd.Env = append(os.Environ(), "AUX4_COMPUTER_VISIBLE_MENUS=1")
+	}
 	cmd.Stdin = os.Stdin
 	var stdout bytes.Buffer
 	cmd.Stdout = &stdout
@@ -54,7 +56,7 @@ func execOcrText(argv []string) int {
 		fail(map[string]any{"error": fmt.Sprintf("Could not run aux4: %v", err)})
 	}
 
-	text, err := ocrJSONToText(stdout.Bytes())
+	text, err := render(stdout.Bytes())
 	if err != nil {
 		// Shouldn't happen (the provider returned exit 0 but not the documented shape) - fall back to the
 		// raw JSON rather than hide the output.
@@ -74,7 +76,26 @@ func ocrJSONToText(data []byte) (string, error) {
 	if err := json.Unmarshal(data, &resp); err != nil {
 		return "", err
 	}
-	return ocrRowsToText(groupOcrRows(resp.Matches)), nil
+	body := ocrRowsToText(groupOcrRows(resp.Matches))
+	if len(resp.Menus) > 0 {
+		header := "Menus: " + strings.Join(resp.Menus, " | ")
+		// Drop only an exact duplicate of the menu bar in the first OCR row.
+		var titles []string
+		for _, item := range resp.Menus {
+			if !strings.Contains(item, " > ") {
+				titles = append(titles, item)
+			}
+		}
+		first, rest, _ := strings.Cut(body, "\n")
+		if strings.Join(strings.Fields(first), " ") == strings.Join(titles, " ") {
+			body = rest
+		}
+		if body == "" {
+			return header, nil
+		}
+		return header + "\n" + body, nil
+	}
+	return body, nil
 }
 
 // groupOcrRows groups OCR matches into visual rows by vertical position and sorts each row left-to-right.

@@ -5,7 +5,7 @@
 ### should report each permission as granted + guidance
 
 ```execute
-aux4 computer "$AUX4_COMPUTER_PROVIDER" permissions | jq -c '[.[] | (.granted | type), (.guidance | type)] | unique'
+aux4 computer "$AUX4_COMPUTER_PROVIDER" provider permissions | jq -c '[.[] | (.granted | type), (.guidance | type)] | unique'
 ```
 
 ```expect
@@ -15,7 +15,7 @@ aux4 computer "$AUX4_COMPUTER_PROVIDER" permissions | jq -c '[.[] | (.granted | 
 ### should report every permission as not granted when denied for testing
 
 ```execute
-AUX4_COMPUTER_DENY_PERMISSIONS=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" permissions | jq -c '[.[] | .granted] | unique'
+AUX4_COMPUTER_DENY_PERMISSIONS=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" provider permissions | jq -c '[.[] | .granted] | unique'
 ```
 
 ```expect
@@ -27,7 +27,7 @@ AUX4_COMPUTER_DENY_PERMISSIONS=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" permiss
 ### should list displays with index, size, scale and origin
 
 ```execute
-aux4 computer "$AUX4_COMPUTER_PROVIDER" screen | jq -c '[(.displays | type), (.displays | length > 0), ([.displays[] | (.index | type), (.width | type), (.height | type), (.scale | type), (.x | type), (.y | type), (.main | type)] | unique)]'
+aux4 computer "$AUX4_COMPUTER_PROVIDER" screen list | jq -c '[(.displays | type), (.displays | length > 0), ([.displays[] | (.index | type), (.width | type), (.height | type), (.scale | type), (.x | type), (.y | type), (.main | type)] | unique)]'
 ```
 
 ```expect
@@ -39,7 +39,7 @@ aux4 computer "$AUX4_COMPUTER_PROVIDER" screen | jq -c '[(.displays | type), (.d
 ### should report the cursor position
 
 ```execute
-aux4 computer "$AUX4_COMPUTER_PROVIDER" cursor | jq -c '[(.x | type), (.y | type)]'
+aux4 computer "$AUX4_COMPUTER_PROVIDER" mouse cursor | jq -c '[(.x | type), (.y | type)]'
 ```
 
 ```expect
@@ -51,7 +51,7 @@ aux4 computer "$AUX4_COMPUTER_PROVIDER" cursor | jq -c '[(.x | type), (.y | type
 ### should list apps with name and pid
 
 ```execute
-aux4 computer "$AUX4_COMPUTER_PROVIDER" apps | jq -c '[(.apps | type), ([.apps[] | (.name | type), (.pid | type)] | unique)]'
+aux4 computer "$AUX4_COMPUTER_PROVIDER" app list | jq -c '[(.apps | type), ([.apps[] | (.name | type), (.pid | type)] | unique)]'
 ```
 
 ```expect:partial
@@ -61,7 +61,7 @@ aux4 computer "$AUX4_COMPUTER_PROVIDER" apps | jq -c '[(.apps | type), ([.apps[]
 ### should give every app a string name and a numeric pid
 
 ```execute
-aux4 computer "$AUX4_COMPUTER_PROVIDER" apps | jq -r 'all(.apps[]; (.name | type) == "string" and (.pid | type) == "number")'
+aux4 computer "$AUX4_COMPUTER_PROVIDER" app list | jq -r 'all(.apps[]; (.name | type) == "string" and (.pid | type) == "number")'
 ```
 
 ```expect
@@ -73,7 +73,7 @@ true
 ### should list windows with app, title, pid and frame
 
 ```execute
-aux4 computer "$AUX4_COMPUTER_PROVIDER" windows | jq -r '(.windows | type) == "array" and all(.windows[]; (.app | type) == "string" and (.title | type) == "string" and (.pid | type) == "number" and ([.frame.x, .frame.y, .frame.width, .frame.height] | map(type) | unique) == ["number"])'
+aux4 computer "$AUX4_COMPUTER_PROVIDER" window list | jq -r '(.windows | type) == "array" and all(.windows[]; (.app | type) == "string" and (.title | type) == "string" and (.pid | type) == "number" and ([.frame.x, .frame.y, .frame.width, .frame.height] | map(type) | unique) == ["number"])'
 ```
 
 ```expect

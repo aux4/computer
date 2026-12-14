@@ -18,14 +18,16 @@ import (
 )
 
 // ContractVersion is the provider contract this core implements (see the README, "Provider contract").
-const ContractVersion = 1
+const ContractVersion = 2
 
 func main() {
 	if len(os.Args) < 2 {
-		fail(map[string]any{"error": "Usage: aux4-computer <dispatch|providers|stop|resume|log|notes|conformance> ..."})
+		fail(map[string]any{"error": "Usage: aux4-computer <dispatch|process|providers|stop|resume|log|notes|conformance> ..."})
 	}
 	args := os.Args[2:]
 	switch os.Args[1] {
+	case "process":
+		cmdProcess(args)
 	case "dispatch":
 		os.Exit(cmdDispatch(args))
 	case "providers":

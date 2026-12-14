@@ -98,3 +98,10 @@ func TestOcrJSONToTextNoMatches(t *testing.T) {
 		t.Fatalf("expected empty text, got %q", text)
 	}
 }
+
+func TestVisibleMenuText(t *testing.T) {
+	got, err := ocrJSONToText([]byte(`{"menus":["File","Edit","File > Export"],"matches":[{"text":"File  Edit"}]}`))
+	if err != nil || got != "Menus: File | Edit | File > Export" {
+		t.Fatalf("%q %v", got, err)
+	}
+}

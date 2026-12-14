@@ -41,7 +41,7 @@
             "profile:computer:future"
           ],
           "help": {
-            "text": "Fake provider speaking contract 2"
+            "text": "Fake provider speaking contract 3"
           }
         }
       ]
@@ -50,57 +50,30 @@
       "name": "computer:fake",
       "commands": [
         {
-          "name": "info",
+          "name": "provider",
           "execute": [
-            "echo '{\"provider\":\"fake\",\"contract\":1,\"platform\":\"test/none\",\"version\":\"0.0.0\",\"capabilities\":{\"background\":true}}'"
-          ]
-        },
-        {
-          "name": "notes",
-          "execute": [
-            "echo '- Fake notes: nothing here is real.'"
-          ]
-        },
-        {
-          "name": "screenshot",
-          "execute": [
-            "printf 'fake screenshot app=%s maxWidth=%s\\n' values(app, maxWidth)"
+            "profile:computer:fake:provider"
           ],
           "help": {
-            "text": "Echo",
-            "variables": [
-              {
-                "name": "app",
-                "text": "app",
-                "default": ""
-              },
-              {
-                "name": "maxWidth",
-                "text": "max",
-                "default": "1568"
-              }
-            ]
+            "text": "Inspect platform support and run conformance tests"
+          }
+        },
+        {
+          "name": "screen",
+          "execute": [
+            "profile:computer:fake:screen"
+          ],
+          "help": {
+            "text": "List displays, capture images and recognize text"
           }
         },
         {
           "name": "menu",
           "execute": [
-            "printf 'fake menu app=%s path=%s\\n' values(app, path)"
+            "profile:computer:fake:menu"
           ],
           "help": {
-            "text": "Echo",
-            "variables": [
-              {
-                "name": "app",
-                "text": "app",
-                "default": ""
-              },
-              {
-                "name": "path",
-                "text": "path",
-                "default": ""
-              }
-            ]
+            "text": "List menus or choose an item by path"
           }
         },
         {
@@ -236,8 +209,11 @@
         {
           "name": "screen",
           "execute": [
-            "echo '{\"displays\":[]}'"
-          ]
+            "profile:computer:legacy:screen"
+          ],
+          "help": {
+            "text": "List displays, capture images and recognize text"
+          }
         }
       ]
     },
@@ -245,9 +221,124 @@
       "name": "computer:future",
       "commands": [
         {
+          "name": "provider",
+          "execute": [
+            "profile:computer:future:provider"
+          ],
+          "help": {
+            "text": "Inspect platform support and run conformance tests"
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:fake:provider",
+      "commands": [
+        {
           "name": "info",
           "execute": [
-            "echo '{\"provider\":\"future\",\"contract\":2}'"
+            "echo '{\"provider\":\"fake\",\"contract\":2,\"platform\":\"test/none\",\"version\":\"0.0.0\",\"capabilities\":{\"background\":true}}'"
+          ]
+        },
+        {
+          "name": "notes",
+          "execute": [
+            "echo '- Fake notes: nothing here is real.'"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "computer:fake:screen",
+      "commands": [
+        {
+          "name": "capture",
+          "execute": [
+            "printf 'fake screenshot app=%s maxWidth=%s\\n' values(app, maxWidth)"
+          ],
+          "help": {
+            "text": "Echo",
+            "variables": [
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              },
+              {
+                "name": "maxWidth",
+                "text": "max",
+                "default": "1568"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:fake:menu",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "printf 'fake menu app=%s path=%s\\n' values(app, path)"
+          ],
+          "help": {
+            "text": "Echo",
+            "variables": [
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              },
+              {
+                "name": "path",
+                "text": "path",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "click",
+          "execute": [
+            "printf 'fake menu app=%s path=%s\\n' values(app, path)"
+          ],
+          "help": {
+            "text": "Echo",
+            "variables": [
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              },
+              {
+                "name": "path",
+                "text": "path",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:legacy:screen",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "echo '{\"displays\":[]}'"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "computer:future:provider",
+      "commands": [
+        {
+          "name": "info",
+          "execute": [
+            "echo '{\"provider\":\"future\",\"contract\":3}'"
           ]
         },
         {

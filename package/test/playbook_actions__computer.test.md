@@ -36,21 +36,21 @@ resolves through `find`. Dispatches to a fake provider (via `AUX4_COMPUTER_PROVI
       "name": "computer:fake",
       "commands": [
         {
-          "name": "info",
+          "name": "provider",
           "execute": [
-            "echo '{\"provider\":\"fake\",\"contract\":1,\"platform\":\"test/none\",\"version\":\"0.0.0\",\"capabilities\":{\"background\":true}}'"
-          ]
-        },
-        {
-          "name": "open",
-          "execute": [
-            "printf 'open app=%s\\n' values(app)"
+            "profile:computer:fake:provider"
           ],
           "help": {
-            "text": "Echo an open",
-            "variables": [
-              { "name": "app", "text": "app", "default": "" }
-            ]
+            "text": "Inspect platform support and run conformance tests"
+          }
+        },
+        {
+          "name": "app",
+          "execute": [
+            "profile:computer:fake:app"
+          ],
+          "help": {
+            "text": "List and control applications"
           }
         },
         {
@@ -61,11 +61,74 @@ resolves through `find`. Dispatches to a fake provider (via `AUX4_COMPUTER_PROVI
           "help": {
             "text": "Echo a wait",
             "variables": [
-              { "name": "text", "text": "text", "default": "" },
-              { "name": "app", "text": "app", "default": "" }
+              {
+                "name": "text",
+                "text": "text",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              }
             ]
           }
         },
+        {
+          "name": "element",
+          "execute": [
+            "profile:computer:fake:element"
+          ],
+          "help": {
+            "text": "Inspect and interact with accessibility elements"
+          }
+        },
+        {
+          "name": "mouse",
+          "execute": [
+            "profile:computer:fake:mouse"
+          ],
+          "help": {
+            "text": "Click, move, drag, scroll or read the pointer position"
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:fake:provider",
+      "commands": [
+        {
+          "name": "info",
+          "execute": [
+            "echo '{\"provider\":\"fake\",\"contract\":2,\"platform\":\"test/none\",\"version\":\"0.0.0\",\"capabilities\":{\"background\":true}}'"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "computer:fake:app",
+      "commands": [
+        {
+          "name": "open",
+          "execute": [
+            "printf 'open app=%s\\n' values(app)"
+          ],
+          "help": {
+            "text": "Echo an open",
+            "variables": [
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:fake:element",
+      "commands": [
         {
           "name": "find",
           "execute": [
@@ -74,8 +137,16 @@ resolves through `find`. Dispatches to a fake provider (via `AUX4_COMPUTER_PROVI
           "help": {
             "text": "Echo one matching element, or none when AUX4_COMPUTER_TEST_EMPTY=1",
             "variables": [
-              { "name": "text", "text": "text", "default": "" },
-              { "name": "app", "text": "app", "default": "" }
+              {
+                "name": "text",
+                "text": "text",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              }
             ]
           }
         },
@@ -87,9 +158,52 @@ resolves through `find`. Dispatches to a fake provider (via `AUX4_COMPUTER_PROVI
           "help": {
             "text": "Echo a click",
             "variables": [
-              { "name": "x", "text": "x", "default": "" },
-              { "name": "y", "text": "y", "default": "" },
-              { "name": "app", "text": "app", "default": "" }
+              {
+                "name": "x",
+                "text": "x",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "y",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:fake:mouse",
+      "commands": [
+        {
+          "name": "click",
+          "execute": [
+            "printf 'click x=%s y=%s app=%s\\n' values(x, y, app)"
+          ],
+          "help": {
+            "text": "Echo a click",
+            "variables": [
+              {
+                "name": "x",
+                "text": "x",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "y",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              }
             ]
           }
         }

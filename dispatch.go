@@ -8,23 +8,24 @@ import (
 	"strings"
 )
 
-// stateChanging lists the commands that send input or change state. menu and dialog only act with
-// --path / --press, window and clipboard depend on the sub-command (see isStateChanging).
+// Use complete paths so read-only group members remain available while stopped.
 var stateChanging = map[string]bool{
-	"click": true, "move": true, "drag": true, "type": true, "shortcut": true, "scroll": true,
-	"open": true, "focus": true, "quit": true, "hide": true, "unhide": true,
-	"select": true, "set": true,
+	"mouse click": true, "mouse move": true, "mouse drag": true, "mouse scroll": true,
+	"keyboard type": true, "keyboard shortcut": true,
+	"app open": true, "app focus": true, "app quit": true, "app hide": true, "app unhide": true,
+	"element click": true, "element select": true, "element set": true, "menu click": true, "dialog click": true,
 	"window move": true, "window resize": true, "window minimize": true, "window restore": true,
 	"window close": true, "window fullscreen": true, "window raise": true,
 	"clipboard copy": true, "clipboard paste": true,
+	"process start": true, "process suspend": true, "process resume": true, "process terminate": true, "process kill": true,
 }
 
 func isStateChanging(command string, flags map[string]string) bool {
-	switch command {
-	case "menu":
-		return flags["path"] != ""
-	case "dialog":
-		return flags["press"] != ""
+	if command == "screen capture" {
+		switch strings.ToLower(strings.TrimSpace(flags["clipboard"])) {
+		case "true", "1", "yes":
+			return true
+		}
 	}
 	return stateChanging[command]
 }
@@ -75,9 +76,24 @@ func cmdDispatch(args []string) int {
 	provider := resolveProvider(args[1])
 
 	// info/notes are how the contract is discovered, so they only need the provider to be installed.
-	needContract := command != "info" && command != "notes"
+	needContract := command != "provider info" && command != "provider notes"
 	requireProvider(provider, needContract)
+	if command == "element click" && flags["label"] != "" && provider != "linux" {
+		fail(map[string]any{"error": "Button labels require the Linux provider. Inspect state and use --element instead."})
+	}
 
+	action := formattedAction(command)
+	format := flags["format"]
+	if format == "" {
+		format = "interactive"
+	}
+	if command == "state" || command == "screen ocr" || action {
+		if format != "interactive" && format != "json" && !(command == "screen ocr" && format == "text") {
+			fail(map[string]any{"error": "Unknown observation format for " + command})
+		}
+		flagArgv = removeFlagPair(flagArgv, "format")
+		delete(flags, "format")
+	}
 	if isStateChanging(command, flags) {
 		if reason := stopReason(); reason != "" {
 			entry := map[string]any{
@@ -100,14 +116,17 @@ func cmdDispatch(args []string) int {
 		}
 	}
 
-	// ocr --format text is reformatted by the core after the provider replies; providers never see --format
-	// at all (they only know json), so it's stripped from both the flag map and the raw argv before the
-	// provider's argv is built below.
-	ocrFormat := ""
-	if command == "ocr" {
-		ocrFormat = flags["format"]
-		delete(flags, "format")
-		flagArgv = removeFlagPair(flagArgv, "format")
+	if command == "state" || command == "screen ocr" || action {
+		// Native packages expose a raw JSON branch. Select it explicitly so
+		// their public default can use the same formatter without recursion.
+		if provider == "linux" || provider == "mac" || provider == "win" {
+			raw := "json"
+			if command == "state" && provider == "linux" && format == "interactive" {
+				// Linux checks editability and actions on the live AT-SPI objects.
+				raw = "interactive"
+			}
+			flagArgv = append(flagArgv, "--format", raw)
+		}
 	}
 
 	argv := append([]string{"computer", provider}, path...)
@@ -116,8 +135,25 @@ func cmdDispatch(args []string) int {
 		argv = append(argv, flagArgv[i]+"="+flagArgv[i+1])
 	}
 
-	if ocrFormat == "text" {
-		return execOcrText(argv)
+	if command == "screen ocr" && format == "text" {
+		return execObservation(argv, ocrJSONToText)
+	}
+	// Pointer-only actions have no target app to inspect. Keep their receipt
+	// intact instead of attaching a warning about a missing app view.
+	pointerOnly := command == "mouse move" || command == "mouse drag" ||
+		(command == "mouse scroll" && flags["app"] == "" && flags["x"] == "" && flags["y"] == "" && flags["mode"] != "background")
+	if format == "interactive" && action && !pointerOnly && isStateChanging(command, flags) && !(command == "clipboard copy" && flags["text"] != "") {
+		return execObservation(argv, func(data []byte) (string, error) {
+			return withState(data, flags["app"], func(app string) ([]byte, bool) { return inspectAfter(provider, app) })
+		})
+	}
+	if format == "interactive" && (command == "screen ocr" || command == "state") {
+		if command == "screen ocr" {
+			return execObservation(argv, interactiveOCR)
+		}
+		if provider != "linux" {
+			return execObservation(argv, interactiveState)
+		}
 	}
 	return execPassthrough(argv)
 }

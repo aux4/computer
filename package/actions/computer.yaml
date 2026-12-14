@@ -10,13 +10,13 @@ actions:
   # it as an empty string.
 
   - expression: "open {app}"
-    execute: "aux4 computer open param(app)"
+    execute: "aux4 computer app open param(app)"
 
   - expression: "focus {app}"
-    execute: "aux4 computer focus param(app)"
+    execute: "aux4 computer app focus param(app)"
 
   - expression: "quit {app}"
-    execute: "aux4 computer quit param(app)"
+    execute: "aux4 computer app quit param(app)"
 
   - expression: "state in {app}"
     execute: "aux4 computer state param(app)"
@@ -25,10 +25,10 @@ actions:
     execute: "aux4 computer state param(app)"
 
   - expression: "find {text} in {app}"
-    execute: "aux4 computer find --text value(text) param(app)"
+    execute: "aux4 computer element find --text value(text) param(app)"
 
   - expression: "find {text}"
-    execute: "aux4 computer find --text value(text) param(app)"
+    execute: "aux4 computer element find --text value(text) param(app)"
 
   - expression: "wait for {text} in {app}"
     execute: "aux4 computer wait --text value(text) param(app)"
@@ -45,63 +45,63 @@ actions:
   # via value(app) there; the actual --app flag on find/click uses param(app)
   # so it is omitted, not passed empty, when unset.
   - expression: "click on {name} in {app}"
-    execute: "X=$(aux4 computer find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.x // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.x // empty) end') && Y=$(aux4 computer find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.y // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.y // empty) end') && if [ -z "$X" ]; then echo No element matching value(name) found >&2; exit 1; fi && aux4 computer click --x $X --y $Y param(app)"
+    execute: "X=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.x // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.x // empty) end') && Y=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.y // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.y // empty) end') && if [ x$X = x ] || [ x$Y = x ]; then echo No element matching value(name) found >&2; exit 1; fi && aux4 computer mouse click --x $X --y $Y param(app)"
 
   - expression: "click on {name}"
-    execute: "X=$(aux4 computer find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.x // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.x // empty) end') && Y=$(aux4 computer find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.y // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.y // empty) end') && if [ -z "$X" ]; then echo No element matching value(name) found >&2; exit 1; fi && aux4 computer click --x $X --y $Y param(app)"
+    execute: "X=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.x // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.x // empty) end') && Y=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.y // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.y // empty) end') && if [ x$X = x ] || [ x$Y = x ]; then echo No element matching value(name) found >&2; exit 1; fi && aux4 computer mouse click --x $X --y $Y param(app)"
 
   - expression: "click at {x} {y} in {app}"
-    execute: "aux4 computer click --x value(x) --y value(y) param(app)"
+    execute: "aux4 computer mouse click --x value(x) --y value(y) param(app)"
     params:
       x: -?\d+
       y: -?\d+
 
   - expression: "click at {x} {y}"
-    execute: "aux4 computer click --x value(x) --y value(y) param(app)"
+    execute: "aux4 computer mouse click --x value(x) --y value(y) param(app)"
     params:
       x: -?\d+
       y: -?\d+
 
   - expression: "type {text} in {app}"
-    execute: "aux4 computer type --text value(text) param(app)"
+    execute: "aux4 computer keyboard type --text value(text) param(app)"
 
   - expression: "type {text}"
-    execute: "aux4 computer type --text value(text) param(app)"
+    execute: "aux4 computer keyboard type --text value(text) param(app)"
 
   - expression: "shortcut {keys} in {app}"
-    execute: "aux4 computer shortcut --keys value(keys) param(app)"
+    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app)"
 
   - expression: "shortcut {keys}"
-    execute: "aux4 computer shortcut --keys value(keys) param(app)"
+    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app)"
 
   - expression: "press {keys} in {app}"
-    execute: "aux4 computer shortcut --keys value(keys) param(app)"
+    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app)"
 
   - expression: "press {keys}"
-    execute: "aux4 computer shortcut --keys value(keys) param(app)"
+    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app)"
 
   - expression: "scroll down {amount} in {app}"
-    execute: "aux4 computer scroll --dy value(amount) param(app)"
+    execute: "aux4 computer mouse scroll --direction down --dy value(amount) param(app)"
     params:
       amount: \d+
 
   - expression: "scroll down {amount}"
-    execute: "aux4 computer scroll --dy value(amount) param(app)"
+    execute: "aux4 computer mouse scroll --direction down --dy value(amount) param(app)"
     params:
       amount: \d+
 
   - expression: "scroll up {amount} in {app}"
-    execute: "aux4 computer scroll --dy -value(amount) param(app)"
+    execute: "aux4 computer mouse scroll --direction up --dy value(amount) param(app)"
     params:
       amount: \d+
 
   - expression: "scroll up {amount}"
-    execute: "aux4 computer scroll --dy -value(amount) param(app)"
+    execute: "aux4 computer mouse scroll --direction up --dy value(amount) param(app)"
     params:
       amount: \d+
 
   - expression: "drag from {x} {y} to {toX} {toY}"
-    execute: "aux4 computer drag --x value(x) --y value(y) --toX value(toX) --toY value(toY)"
+    execute: "aux4 computer mouse drag --x value(x) --y value(y) --toX value(toX) --toY value(toY)"
     params:
       x: -?\d+
       y: -?\d+
@@ -109,46 +109,46 @@ actions:
       toY: -?\d+
 
   - expression: "menu {path} in {app}"
-    execute: "aux4 computer menu --path value(path) param(app)"
+    execute: "aux4 computer menu click --path value(path) param(app)"
 
   - expression: "menu {path}"
-    execute: "aux4 computer menu --path value(path) param(app)"
+    execute: "aux4 computer menu click --path value(path) param(app)"
 
   - expression: "press {button} dialog button in {app}"
-    execute: "aux4 computer dialog --press value(button) param(app)"
+    execute: "aux4 computer dialog click --button value(button) param(app)"
 
   - expression: "press {button} dialog button"
-    execute: "aux4 computer dialog --press value(button) param(app)"
+    execute: "aux4 computer dialog click --button value(button) param(app)"
 
   - expression: "dialog in {app}"
-    execute: "aux4 computer dialog param(app)"
+    execute: "aux4 computer dialog read param(app)"
 
   - expression: "dialog"
-    execute: "aux4 computer dialog param(app)"
+    execute: "aux4 computer dialog read param(app)"
 
   - expression: "screenshot {output} in {app}"
-    execute: "aux4 computer screenshot --output value(output) param(app)"
+    execute: "aux4 computer screen capture --output value(output) param(app)"
 
   - expression: "screenshot {output}"
-    execute: "aux4 computer screenshot --output value(output) param(app)"
+    execute: "aux4 computer screen capture --output value(output) param(app)"
 
   - expression: "screenshot in {app}"
-    execute: "aux4 computer screenshot param(app)"
+    execute: "aux4 computer screen capture param(app)"
 
   - expression: "screenshot"
-    execute: "aux4 computer screenshot param(app)"
+    execute: "aux4 computer screen capture param(app)"
 
   - expression: "ocr {text} in {app}"
-    execute: "aux4 computer ocr --text value(text) param(app)"
+    execute: "aux4 computer screen ocr --text value(text) param(app)"
 
   - expression: "ocr {text}"
-    execute: "aux4 computer ocr --text value(text) param(app)"
+    execute: "aux4 computer screen ocr --text value(text) param(app)"
 
   - expression: "ocr in {app}"
-    execute: "aux4 computer ocr param(app)"
+    execute: "aux4 computer screen ocr param(app)"
 
   - expression: "ocr"
-    execute: "aux4 computer ocr param(app)"
+    execute: "aux4 computer screen ocr param(app)"
 
   - expression: "clipboard copy in {app}"
     execute: "aux4 computer clipboard copy param(app)"

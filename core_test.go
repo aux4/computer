@@ -69,12 +69,13 @@ func TestIsStateChanging(t *testing.T) {
 		flags   map[string]string
 		want    bool
 	}{
-		{"click", nil, true},
-		{"screenshot", nil, false},
-		{"menu", map[string]string{}, false},
-		{"menu", map[string]string{"path": "File > Save"}, true},
-		{"dialog", map[string]string{}, false},
-		{"dialog", map[string]string{"press": "OK"}, true},
+		{"mouse click", nil, true},
+		{"element click", nil, true},
+		{"screen capture", nil, false},
+		{"screen capture", map[string]string{"clipboard": "true"}, true},
+		{"menu list", nil, false}, {"menu click", nil, true},
+		{"dialog read", nil, false}, {"dialog click", nil, true},
+		{"process wait", nil, false}, {"process suspend", nil, true},
 		{"window list", nil, false},
 		{"window close", nil, true},
 		{"clipboard read", nil, false},

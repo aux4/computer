@@ -6,7 +6,7 @@ Wait until text, an element or an app window appears (or is gone), checking the 
 
 This command is read-only: it keeps working while the stop switch is on.
 
-Platform specifics: `aux4 computer notes` and the provider's own page, e.g. `aux4 aux4 man computer mac wait`.
+Platform specifics: `aux4 computer provider notes` and the provider's own page, e.g. `aux4 aux4 man computer mac wait`.
 
 #### Usage
 

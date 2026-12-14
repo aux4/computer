@@ -1,7 +1,7 @@
 {
   "scope": "aux4",
   "name": "computer",
-  "version": "0.1.7",
+  "version": "2.0.0",
   "description": "Computer-use for AI agents on any OS: one command surface (screenshot, find, click, type, windows, clipboard...) dispatched to the provider for this operating system, with a shared stop switch, action log, conformance suite and AI skill",
   "license": "Apache-2.0",
   "dependencies": [
@@ -46,197 +46,134 @@
       "name": "computer",
       "commands": [
         {
-          "name": "providers",
+          "name": "app",
           "execute": [
-            "${packageDir}/aux4-computer providers values(provider)"
+            "profile:computer:app"
           ],
           "help": {
-            "text": "List the installed computer providers, their contract version, capabilities and which one this OS uses",
-            "variables": [
-              {
-                "name": "provider",
-                "text": "Also probe this provider name (beyond mac, linux and win)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
+            "text": "List and control applications"
           }
         },
         {
-          "name": "info",
+          "name": "window",
           "execute": [
-            "${packageDir}/aux4-computer dispatch info values(provider)"
+            "profile:computer:window"
           ],
           "help": {
-            "text": "Describe the current provider: name, contract version, platform, version, capabilities, permissions",
-            "variables": [
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
+            "text": "List and manage windows"
           }
         },
         {
-          "name": "notes",
+          "name": "mouse",
           "execute": [
-            "${packageDir}/aux4-computer dispatch notes values(provider)"
+            "profile:computer:mouse"
           ],
           "help": {
-            "text": "Print the current provider's platform notes for agents (markdown)",
-            "variables": [
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
+            "text": "Click, move, drag, scroll or read the pointer position"
           }
         },
         {
-          "name": "permissions",
+          "name": "keyboard",
           "execute": [
-            "${packageDir}/aux4-computer dispatch permissions values(provider)"
+            "profile:computer:keyboard"
           ],
           "help": {
-            "text": "Check Accessibility and Screen Recording permission status",
-            "variables": [
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
+            "text": "Type text or press keys and shortcuts"
           }
         },
         {
-          "name": "screenshot",
+          "name": "clipboard",
           "execute": [
-            "${packageDir}/aux4-computer dispatch screenshot values(provider) params(output, display, app, maxWidth, annotate, roles, limit)"
+            "profile:computer:clipboard"
           ],
           "help": {
-            "text": "Capture a screenshot of a display or a specific app's window",
+            "text": "Read, copy and paste clipboard text"
+          }
+        },
+        {
+          "name": "screen",
+          "execute": [
+            "profile:computer:screen"
+          ],
+          "help": {
+            "text": "List displays, capture images and recognize text"
+          }
+        },
+        {
+          "name": "element",
+          "execute": [
+            "profile:computer:element"
+          ],
+          "help": {
+            "text": "Inspect and interact with accessibility elements"
+          }
+        },
+        {
+          "name": "menu",
+          "execute": [
+            "profile:computer:menu"
+          ],
+          "help": {
+            "text": "List menus or choose an item by path"
+          }
+        },
+        {
+          "name": "dialog",
+          "execute": [
+            "profile:computer:dialog"
+          ],
+          "help": {
+            "text": "Inspect a dialog or press a button"
+          }
+        },
+        {
+          "name": "process",
+          "execute": [
+            "profile:computer:process"
+          ],
+          "help": {
+            "text": "Inspect and control local processes by PID"
+          }
+        },
+        {
+          "name": "provider",
+          "execute": [
+            "profile:computer:provider"
+          ],
+          "help": {
+            "text": "Inspect platform support and run conformance tests"
+          }
+        },
+        {
+          "name": "state",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch state values(provider) params(app, depth, limit, format)"
+          ],
+          "help": {
+            "text": "One-call snapshot: frontmost app, the app's windows, focused element, open dialog and a compact tree of its actionable/text elements",
             "variables": [
-              {
-                "name": "output",
-                "text": "File path to save the PNG to (defaults to a temp file)",
-                "default": ""
-              },
-              {
-                "name": "display",
-                "text": "Display index to capture (from 'computer screen') (provider default: 0)",
-                "default": ""
-              },
               {
                 "name": "app",
-                "text": "Capture this app's front window (even when covered by other windows) instead of a display",
+                "text": "App to describe: name or platform id (default: the frontmost app)",
                 "default": ""
               },
               {
-                "name": "maxWidth",
-                "text": "Resize down if wider than this, preserving aspect ratio (provider default: 1568)",
+                "name": "depth",
+                "text": "Levels of actionable/text elements to include (layout groups don't count; 0 = none) (provider default: 3)",
                 "default": ""
-              },
-              {
-                "name": "annotate",
-                "text": "Draw a numbered box on each element (set-of-marks) and return the marks: number, ref, role, label, frame, center, windowCenter (provider default: false)",
-                "default": "",
-                "options": [
-                  "false",
-                  "true"
-                ]
-              },
-              {
-                "name": "roles",
-                "text": "With --annotate: actionable (default: buttons, links, fields, checkboxes, menus, pop-ups, tabs, rows) or all (also text, images, headings, cells) (provider default: actionable)",
-                "default": "",
-                "options": [
-                  "actionable",
-                  "all"
-                ]
               },
               {
                 "name": "limit",
-                "text": "With --annotate: most marks to draw (the rest are reported as truncated) (provider default: 150)",
-                "default": ""
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "ocr",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch ocr values(provider) params(app, image, text, level, languages, mode, scale, timeout, format)"
-          ],
-          "help": {
-            "text": "Recognize text on the screen, an app's window or a PNG, with positions in click coordinates",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Read this app's front window (even when covered by other windows); positions are also given relative to it as windowCenter, the space 'click --app' uses",
-                "default": ""
-              },
-              {
-                "name": "image",
-                "text": "Recognize an existing PNG instead of capturing the screen (no Screen Recording permission needed)",
-                "default": ""
-              },
-              {
-                "name": "text",
-                "text": "Only return lines containing this text (case-insensitive); each line also gets a 'match' with the position of just that text",
-                "default": ""
-              },
-              {
-                "name": "level",
-                "text": "accurate (default) or fast recognition (provider default: accurate)",
-                "default": "",
-                "options": [
-                  "accurate",
-                  "fast"
-                ]
-              },
-              {
-                "name": "languages",
-                "text": "Comma-separated recognition languages in priority order, e.g. en-US,pt-BR (default: the system's default)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): capture in the background, bringing the app to the front only if its window isn't on screen; background: never bring it forward (error instead); foreground: bring the app to the front for the capture, then restore (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "scale",
-                "text": "With --image: image pixels per point (the 'scale' from 'screenshot'), so positions come out in points (provider default: 1)",
-                "default": ""
-              },
-              {
-                "name": "timeout",
-                "text": "Give up with a JSON error after this long, e.g. 30s, 2m (default 60s: the first recognition after installing or updating takes about 30s) (provider default: 60s)",
+                "text": "Maximum number of elements in the compact tree (provider default: 120)",
                 "default": ""
               },
               {
                 "name": "format",
-                "text": "json (default): the full matches array with positions; text: the recognized text as plain lines in reading order, grouped into rows by vertical position and sorted left-to-right within each row, no coordinates (handled by this core command, same for every provider)",
-                "default": "",
+                "text": "Agents should omit --format for compact controls and actions (interactive). Use json for native geometry.",
+                "default": "interactive",
                 "options": [
-                  "json",
-                  "text"
+                  "interactive",
+                  "json"
                 ]
               },
               {
@@ -311,354 +248,48 @@
           }
         },
         {
-          "name": "read",
+          "name": "stop",
           "execute": [
-            "${packageDir}/aux4-computer dispatch read values(provider) params(app, depth)"
+            "${packageDir}/aux4-computer stop"
           ],
           "help": {
-            "text": "Read the accessibility tree of the frontmost or named app",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App name to read (defaults to the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "depth",
-                "text": "Maximum tree depth to walk (provider default: 10)",
-                "default": ""
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
+            "text": "Turn on the shared stop switch: every provider refuses input and state-changing commands until 'resume'"
           }
         },
         {
-          "name": "find",
+          "name": "resume",
           "execute": [
-            "${packageDir}/aux4-computer dispatch find values(provider) params(text, role, app)"
+            "${packageDir}/aux4-computer resume"
           ],
           "help": {
-            "text": "Find UI elements by text and/or role",
-            "variables": [
-              {
-                "name": "text",
-                "text": "Text to search for in element label/value",
-                "default": "",
-                "arg": true
-              },
-              {
-                "name": "role",
-                "text": "Filter by role: the provider's native name or the mac name (AXButton, AXTextField, AXStaticText...)",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "App to search (defaults to the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
+            "text": "Turn off the shared stop switch so input and state-changing commands run again"
           }
         },
         {
-          "name": "click",
+          "name": "log",
           "execute": [
-            "${packageDir}/aux4-computer dispatch click values(provider) params(x, y, button, count, element, app, mode)"
+            "${packageDir}/aux4-computer log values(limit)"
           ],
           "help": {
-            "text": "Click at coordinates or press an element; in the background by default",
+            "text": "Show the most recent entries of the shared action log (every input/state command any provider ran or refused)",
             "variables": [
               {
-                "name": "x",
-                "text": "X coordinate: relative to the app's window with --app (same as 'screenshot --app'), screen points without",
-                "default": ""
-              },
-              {
-                "name": "y",
-                "text": "Y coordinate: relative to the app's window with --app (same as 'screenshot --app'), screen points without",
-                "default": ""
-              },
-              {
-                "name": "button",
-                "text": "left or right (provider default: left)",
-                "default": ""
-              },
-              {
-                "name": "count",
-                "text": "Click count (2 for double-click) (provider default: 1)",
-                "default": ""
-              },
-              {
-                "name": "element",
-                "text": "Element ref from 'read'/'find' to press instead of x/y",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "Target app; x/y become relative to its window (default: the frontmost app, screen points)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
+                "name": "limit",
+                "text": "Number of recent entries to show, oldest first",
+                "default": "20"
               }
             ]
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "computer:app",
+      "commands": [
         {
-          "name": "move",
+          "name": "list",
           "execute": [
-            "${packageDir}/aux4-computer dispatch move values(provider) params(x, y)"
-          ],
-          "help": {
-            "text": "Move the mouse cursor to screen coordinates (always real foreground)",
-            "variables": [
-              {
-                "name": "x",
-                "text": "X coordinate in screen points"
-              },
-              {
-                "name": "y",
-                "text": "Y coordinate in screen points"
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "drag",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch drag values(provider) params(x, y, toX, toY)"
-          ],
-          "help": {
-            "text": "Drag the mouse from one point to another (always real foreground)",
-            "variables": [
-              {
-                "name": "x",
-                "text": "Start X coordinate"
-              },
-              {
-                "name": "y",
-                "text": "Start Y coordinate"
-              },
-              {
-                "name": "toX",
-                "text": "End X coordinate"
-              },
-              {
-                "name": "toY",
-                "text": "End Y coordinate"
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "type",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch type values(provider) params(text, delay, app, mode)"
-          ],
-          "help": {
-            "text": "Type unicode-safe text into the focused element of an app; in the background by default",
-            "variables": [
-              {
-                "name": "text",
-                "text": "Text to type",
-                "arg": true
-              },
-              {
-                "name": "delay",
-                "text": "Milliseconds to wait before typing (e.g. for a panel to appear) (provider default: 0)",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "App to type into (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "shortcut",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch shortcut values(provider) params(keys, delay, app, mode)"
-          ],
-          "help": {
-            "text": "Press a keyboard shortcut, e.g. cmd+s on macOS, ctrl+s on Linux/Windows",
-            "variables": [
-              {
-                "name": "keys",
-                "text": "Key combo, e.g. 'cmd+c' (macOS), 'ctrl+c' (Linux/Windows), 'enter', 'escape'",
-                "arg": true
-              },
-              {
-                "name": "delay",
-                "text": "Milliseconds to wait before pressing (provider default: 0)",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "Send the shortcut to this app (background when possible); without it the shortcut is system-wide (real input)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "scroll",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch scroll values(provider) params(x, y, dx, dy, app, mode)"
-          ],
-          "help": {
-            "text": "Scroll at a position in an app; in the background by default",
-            "variables": [
-              {
-                "name": "x",
-                "text": "X coordinate to scroll at: relative to the app's window with --app, screen points without",
-                "default": ""
-              },
-              {
-                "name": "y",
-                "text": "Y coordinate to scroll at: relative to the app's window with --app, screen points without",
-                "default": ""
-              },
-              {
-                "name": "dx",
-                "text": "Horizontal scroll delta in pixels (provider default: 0)",
-                "default": ""
-              },
-              {
-                "name": "dy",
-                "text": "Vertical scroll delta in pixels (provider default: 0)",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "App to scroll (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "cursor",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch cursor values(provider)"
-          ],
-          "help": {
-            "text": "Get the current mouse cursor position",
-            "variables": [
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "screen",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch screen values(provider)"
-          ],
-          "help": {
-            "text": "List displays with bounds and scale factor",
-            "variables": [
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "apps",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch apps values(provider)"
+            "${packageDir}/aux4-computer dispatch app:list values(provider)"
           ],
           "help": {
             "text": "List running applications",
@@ -673,106 +304,9 @@
           }
         },
         {
-          "name": "windows",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch windows values(provider)"
-          ],
-          "help": {
-            "text": "List on-screen windows",
-            "variables": [
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "quit",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch quit values(provider) params(app, force, timeout)"
-          ],
-          "help": {
-            "text": "Quit an app (reports a 'save changes?' dialog instead of quitting); --force true kills it",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Application name or platform id",
-                "arg": true
-              },
-              {
-                "name": "force",
-                "text": "Force-quit (unsaved changes are lost; the desktop shell is refused) (provider default: false)",
-                "default": "",
-                "options": [
-                  "false",
-                  "true"
-                ]
-              },
-              {
-                "name": "timeout",
-                "text": "How long to wait for the app to exit, e.g. 5s (provider default: 5s)",
-                "default": ""
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "hide",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch hide values(provider) params(app)"
-          ],
-          "help": {
-            "text": "Hide an app (without activating anything)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Application name or platform id",
-                "arg": true
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "unhide",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch unhide values(provider) params(app)"
-          ],
-          "help": {
-            "text": "Show a hidden app again without bringing it to the front",
-            "variables": [
-              {
-                "name": "app",
-                "text": "Application name or platform id",
-                "arg": true
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
           "name": "open",
           "execute": [
-            "${packageDir}/aux4-computer dispatch open values(provider) params(app, mode, file, url, wait, hidden)"
+            "${packageDir}/aux4-computer dispatch app:open values(provider) params(app, mode, file, url, wait, hidden, format)"
           ],
           "help": {
             "text": "Open an app, a file or a URL without bringing anything to the front (by default); optionally wait for its window",
@@ -822,6 +356,15 @@
                 "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
                 "env": "AUX4_COMPUTER_PROVIDER",
                 "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
               }
             ]
           }
@@ -829,7 +372,7 @@
         {
           "name": "focus",
           "execute": [
-            "${packageDir}/aux4-computer dispatch focus values(provider) params(app)"
+            "${packageDir}/aux4-computer dispatch app:focus values(provider) params(app, format)"
           ],
           "help": {
             "text": "Bring a running application to the foreground (always real foreground)",
@@ -844,32 +387,31 @@
                 "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
                 "env": "AUX4_COMPUTER_PROVIDER",
                 "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
               }
             ]
           }
         },
         {
-          "name": "state",
+          "name": "hide",
           "execute": [
-            "${packageDir}/aux4-computer dispatch state values(provider) params(app, depth, limit)"
+            "${packageDir}/aux4-computer dispatch app:hide values(provider) params(app)"
           ],
           "help": {
-            "text": "One-call snapshot: frontmost app, the app's windows, focused element, open dialog and a compact tree of its actionable/text elements",
+            "text": "Hide an app (without activating anything)",
             "variables": [
               {
                 "name": "app",
-                "text": "App to describe: name or platform id (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "depth",
-                "text": "Levels of actionable/text elements to include (layout groups don't count; 0 = none) (provider default: 3)",
-                "default": ""
-              },
-              {
-                "name": "limit",
-                "text": "Maximum number of elements in the compact tree (provider default: 120)",
-                "default": ""
+                "text": "Application name or platform id",
+                "arg": true
               },
               {
                 "name": "provider",
@@ -881,31 +423,350 @@
           }
         },
         {
-          "name": "menu",
+          "name": "unhide",
           "execute": [
-            "${packageDir}/aux4-computer dispatch menu values(provider) params(app, path, depth, mode)"
+            "${packageDir}/aux4-computer dispatch app:unhide values(provider) params(app, format)"
           ],
           "help": {
-            "text": "List an app's menu bar, or press a menu item by path (e.g. 'Format > Font > Bold'); in the background by default",
+            "text": "Show a hidden app again without bringing it to the front",
             "variables": [
               {
                 "name": "app",
-                "text": "App whose menu bar to use: name or platform id (default: the frontmost app)",
+                "text": "Application name or platform id",
+                "arg": true
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
                 "default": ""
               },
               {
-                "name": "path",
-                "text": "Menu item to press, titles separated by '>' (case-insensitive, trailing '…' optional); omit to list the menu bar",
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "quit",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch app:quit values(provider) params(app, force, timeout)"
+          ],
+          "help": {
+            "text": "Quit an app (reports a 'save changes?' dialog instead of quitting); --force true kills it",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Application name or platform id",
+                "arg": true
+              },
+              {
+                "name": "force",
+                "text": "Force-quit (unsaved changes are lost; the desktop shell is refused) (provider default: false)",
+                "default": "",
+                "options": [
+                  "false",
+                  "true"
+                ]
+              },
+              {
+                "name": "timeout",
+                "text": "How long to wait for the app to exit, e.g. 5s (provider default: 5s)",
                 "default": ""
               },
               {
-                "name": "depth",
-                "text": "Menu levels to list: 1 = menu titles, 2 = their items (default), 3+ = submenus (provider default: 2)",
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:window",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch window:list values(provider) params(app)"
+          ],
+          "help": {
+            "text": "List all visible windows, or the windows of one app including minimized windows",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App name or platform identifier. Omit for all visible windows",
+                "default": "",
+                "arg": true
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "move",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch window:move values(provider) params(app, title, index, x, y, mode, format)"
+          ],
+          "help": {
+            "text": "Move a window so its top-left corner is at --x/--y (screen points); returns the frame before and after",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "x",
+                "text": "Screen x of the window's top-left corner (negative: --x=-100)",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen y of the window's top-left corner",
                 "default": ""
               },
               {
                 "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "resize",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch window:resize values(provider) params(app, title, index, width, height, mode, format)"
+          ],
+          "help": {
+            "text": "Resize a window to --width/--height (points; give one to keep the other); returns the frame before and after",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "width",
+                "text": "New width in points (default: keep)",
+                "default": ""
+              },
+              {
+                "name": "height",
+                "text": "New height in points (default: keep)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "minimize",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch window:minimize values(provider) params(app, title, index, mode, format)"
+          ],
+          "help": {
+            "text": "Minimize a window",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "restore",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch window:restore values(provider) params(app, title, index, mode, format)"
+          ],
+          "help": {
+            "text": "Restore a minimized window (without bringing its app to the front)",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "close",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch window:close values(provider) params(app, title, index, mode)"
+          ],
+          "help": {
+            "text": "Close a window with its close button; reports the 'save changes?' sheet if the app asks",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
                 "default": "",
                 "options": [
                   "auto",
@@ -923,9 +784,805 @@
           }
         },
         {
+          "name": "fullscreen",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch window:fullscreen values(provider) params(app, title, index, enabled, mode, format)"
+          ],
+          "help": {
+            "text": "Enter or leave full screen (enabled true|false)",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "enabled",
+                "text": "true to enter full screen, false to leave it (provider default: true)",
+                "default": "",
+                "arg": true,
+                "options": [
+                  "true",
+                  "false"
+                ]
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "raise",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch window:raise values(provider) params(app, title, index, mode, format)"
+          ],
+          "help": {
+            "text": "Raise a window and bring its app to the front (always real foreground)",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose window to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "title",
+                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
+                "default": ""
+              },
+              {
+                "name": "index",
+                "text": "Window index from 'window list' (instead of --title)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default) or foreground; background is refused (raising is foreground by nature) (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:mouse",
+      "commands": [
+        {
+          "name": "click",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch mouse:click values(provider) params(x, y, button, count, app, mode, format)"
+          ],
+          "help": {
+            "text": "Click at screen coordinates or coordinates relative to an app window",
+            "variables": [
+              {
+                "name": "x",
+                "text": "X coordinate: relative to the app's window with --app (same as 'screen capture --app'), screen points without",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Y coordinate: relative to the app's window with --app (same as 'screen capture --app'), screen points without",
+                "default": ""
+              },
+              {
+                "name": "button",
+                "text": "left or right (provider default: left)",
+                "default": ""
+              },
+              {
+                "name": "count",
+                "text": "Click count (2 for double-click) (provider default: 1)",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "Target app; x/y become relative to its window (default: the frontmost app, screen points)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "move",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch mouse:move values(provider) params(x, y, format)"
+          ],
+          "help": {
+            "text": "Move the mouse cursor to screen coordinates (always real foreground)",
+            "variables": [
+              {
+                "name": "x",
+                "text": "X coordinate in screen points"
+              },
+              {
+                "name": "y",
+                "text": "Y coordinate in screen points"
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "drag",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch mouse:drag values(provider) params(x, y, toX, toY, format)"
+          ],
+          "help": {
+            "text": "Drag the mouse from one point to another (always real foreground)",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Start X coordinate"
+              },
+              {
+                "name": "y",
+                "text": "Start Y coordinate"
+              },
+              {
+                "name": "toX",
+                "text": "End X coordinate"
+              },
+              {
+                "name": "toY",
+                "text": "End Y coordinate"
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "scroll",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch mouse:scroll values(provider) params(x, y, dx, dy, app, mode, direction, format)"
+          ],
+          "help": {
+            "text": "Scroll down under the mouse by default, or target an app or coordinates",
+            "variables": [
+              {
+                "name": "x",
+                "text": "X coordinate to scroll at: relative to the app's window with --app, screen points without",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Y coordinate to scroll at: relative to the app's window with --app, screen points without",
+                "default": ""
+              },
+              {
+                "name": "dx",
+                "text": "Horizontal scroll delta in pixels (provider default: 0)",
+                "default": ""
+              },
+              {
+                "name": "dy",
+                "text": "Vertical delta in pixels. With --direction, use the absolute distance",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "Target an app instead of the current pointer location",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              },
+              {
+                "name": "direction",
+                "text": "Scroll up or down by the magnitude of --dy (default 200 pixels)",
+                "default": "",
+                "arg": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "cursor",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch mouse:cursor values(provider)"
+          ],
+          "help": {
+            "text": "Get the current mouse cursor position",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:keyboard",
+      "commands": [
+        {
+          "name": "type",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch keyboard:type values(provider) params(text, delay, app, mode, format)"
+          ],
+          "help": {
+            "text": "Type unicode-safe text into the focused element of an app; in the background by default",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to type",
+                "arg": true
+              },
+              {
+                "name": "delay",
+                "text": "Milliseconds to wait before typing (e.g. for a panel to appear) (provider default: 0)",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "App to type into (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "shortcut",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch keyboard:shortcut values(provider) params(keys, delay, app, mode, format)"
+          ],
+          "help": {
+            "text": "Press a keyboard shortcut, e.g. cmd+s on macOS, ctrl+s on Linux/Windows",
+            "variables": [
+              {
+                "name": "keys",
+                "text": "Key combo, e.g. 'cmd+c' (macOS), 'ctrl+c' (Linux/Windows), 'enter', 'escape'",
+                "arg": true
+              },
+              {
+                "name": "delay",
+                "text": "Milliseconds to wait before pressing (provider default: 0)",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "Send the shortcut to this app (background when possible); without it the shortcut is system-wide (real input)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:clipboard",
+      "commands": [
+        {
+          "name": "copy",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch clipboard:copy values(provider) params(text, app, mode, format)"
+          ],
+          "help": {
+            "text": "Copy to the clipboard: with --text, write it directly; without, copy the app's current selection (background by default) and return it",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to put on the clipboard; omit to copy the current selection",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "App whose selection to copy (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "paste",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch clipboard:paste values(provider) params(text, app, mode, format)"
+          ],
+          "help": {
+            "text": "Paste the clipboard into the focused element of an app (background by default); with --text, write it to the clipboard first",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to put on the clipboard before pasting; omit to paste the current clipboard contents",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "App to paste into (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "read",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch clipboard:read values(provider)"
+          ],
+          "help": {
+            "text": "Read the current clipboard text (no side effects)",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:screen",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:list values(provider)"
+          ],
+          "help": {
+            "text": "List displays with bounds and scale factor",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "capture",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:capture values(provider) params(output, display, app, maxWidth, annotate, roles, limit, region, clipboard)"
+          ],
+          "help": {
+            "text": "Capture a display, selected region or app window to a PNG file or the clipboard",
+            "variables": [
+              {
+                "name": "output",
+                "text": "File path to save the PNG to (defaults to a temp file)",
+                "default": ""
+              },
+              {
+                "name": "display",
+                "text": "Display index to capture (from 'computer screen list') (provider default: 0)",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "Capture this app's front window (even when covered by other windows) instead of a display",
+                "default": ""
+              },
+              {
+                "name": "maxWidth",
+                "text": "Resize down if wider than this, preserving aspect ratio (provider default: 1568)",
+                "default": ""
+              },
+              {
+                "name": "annotate",
+                "text": "Draw a numbered box on each element (set-of-marks) and return the marks: number, ref, role, label, frame, center, windowCenter (provider default: false)",
+                "default": "",
+                "options": [
+                  "false",
+                  "true"
+                ]
+              },
+              {
+                "name": "roles",
+                "text": "With --annotate: actionable (default: buttons, links, fields, checkboxes, menus, pop-ups, tabs, rows) or all (also text, images, headings, cells) (provider default: actionable)",
+                "default": "",
+                "options": [
+                  "actionable",
+                  "all"
+                ]
+              },
+              {
+                "name": "limit",
+                "text": "With --annotate: most marks to draw (the rest are reported as truncated) (provider default: 150)",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "region",
+                "text": "Display-relative x,y,width,height in points or select to drag a rectangle",
+                "default": ""
+              },
+              {
+                "name": "clipboard",
+                "text": "Copy the image to the clipboard. Add --output to also save a PNG",
+                "default": "",
+                "options": [
+                  "false",
+                  "true"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "ocr",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:ocr values(provider) params(app, image, text, level, languages, mode, scale, timeout, format)"
+          ],
+          "help": {
+            "text": "Recognize text on the screen, an app's window or a PNG, with positions in click coordinates",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Read this app's front window (even when covered by other windows); positions are also given relative to it as windowCenter, the space 'mouse click --app' uses",
+                "default": ""
+              },
+              {
+                "name": "image",
+                "text": "Recognize an existing PNG instead of capturing the screen (no Screen Recording permission needed)",
+                "default": ""
+              },
+              {
+                "name": "text",
+                "text": "Only return lines containing this text (case-insensitive); each line also gets a 'match' with the position of just that text",
+                "default": ""
+              },
+              {
+                "name": "level",
+                "text": "accurate (default) or fast recognition (provider default: accurate)",
+                "default": "",
+                "options": [
+                  "accurate",
+                  "fast"
+                ]
+              },
+              {
+                "name": "languages",
+                "text": "Comma-separated recognition languages in priority order, e.g. en-US,pt-BR (default: the system's default)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): capture in the background, bringing the app to the front only if its window isn't on screen; background: never bring it forward (error instead); foreground: bring the app to the front for the capture, then restore (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "scale",
+                "text": "With --image: image pixels per point (the 'scale' from 'screenshot'), so positions come out in points (provider default: 1)",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Give up with a JSON error after this long, e.g. 30s, 2m (default 60s: the first recognition after installing or updating takes about 30s) (provider default: 60s)",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format for compact text with positions (interactive). Plain text (text) is best for reading alone. Use json for raw geometry.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json",
+                  "text"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:element",
+      "commands": [
+        {
+          "name": "read",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:read values(provider) params(app, depth)"
+          ],
+          "help": {
+            "text": "Read the accessibility tree of the frontmost or named app",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App name to read (defaults to the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "depth",
+                "text": "Maximum tree depth to walk (provider default: 10)",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "find",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:find values(provider) params(text, role, app)"
+          ],
+          "help": {
+            "text": "Find UI elements by text and/or role",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to search for in element label/value",
+                "default": "",
+                "arg": true
+              },
+              {
+                "name": "role",
+                "text": "Filter by role: the provider's native name or the mac name (AXButton, AXTextField, AXStaticText...)",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "App to search (defaults to the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
           "name": "select",
           "execute": [
-            "${packageDir}/aux4-computer dispatch select values(provider) params(app, all, text, occurrence, start, length, element, mode)"
+            "${packageDir}/aux4-computer dispatch element:select values(provider) params(app, all, text, occurrence, start, length, element, mode, format)"
           ],
           "help": {
             "text": "Select text in the focused (or given) text element through Accessibility; in the background",
@@ -984,6 +1641,15 @@
                 "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
                 "env": "AUX4_COMPUTER_PROVIDER",
                 "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
               }
             ]
           }
@@ -991,7 +1657,7 @@
         {
           "name": "set",
           "execute": [
-            "${packageDir}/aux4-computer dispatch set values(provider) params(app, element, value, checked, option, mode)"
+            "${packageDir}/aux4-computer dispatch element:set values(provider) params(app, element, value, checked, option, mode, format)"
           ],
           "help": {
             "text": "Set an element: a text field or slider value, a checkbox state or a pop-up option; in the background",
@@ -1036,26 +1702,50 @@
                 "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
                 "env": "AUX4_COMPUTER_PROVIDER",
                 "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
               }
             ]
           }
         },
         {
-          "name": "dialog",
+          "name": "click",
           "execute": [
-            "${packageDir}/aux4-computer dispatch dialog values(provider) params(app, press, mode)"
+            "${packageDir}/aux4-computer dispatch element:click values(provider) params(button, count, element, app, mode, label, format)"
           ],
           "help": {
-            "text": "Detect an open alert, sheet, dialog or save/open panel (kind, title, text, buttons, fields); --press a button by title",
+            "text": "Press an element using its current accessibility reference",
             "variables": [
               {
-                "name": "app",
-                "text": "App to check: name or platform id (default: the frontmost app, then system alerts)",
+                "name": "button",
+                "text": "left or right (provider default: left)",
                 "default": ""
               },
               {
-                "name": "press",
-                "text": "Button to press, by title (case-insensitive, e.g. \"Don't Save\")",
+                "name": "count",
+                "text": "Click count (2 for double-click) (provider default: 1)",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "label",
+                "text": "Exact visible button label in --app (Linux). Use instead of --element or coordinates",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "Target app, defaulting to the frontmost app",
                 "default": ""
               },
               {
@@ -1073,58 +1763,452 @@
                 "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
                 "env": "AUX4_COMPUTER_PROVIDER",
                 "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:menu",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch menu:list values(provider) params(app, depth)"
+          ],
+          "help": {
+            "text": "List the menu bar and its items",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose menu bar to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "depth",
+                "text": "Menu levels to list: 1 = menu titles, 2 = their items (default), 3+ = submenus (provider default: 2)",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
               }
             ]
           }
         },
         {
-          "name": "window",
+          "name": "click",
           "execute": [
-            "profile:computer:window"
+            "${packageDir}/aux4-computer dispatch menu:click values(provider) params(app, path, depth, mode, format)"
           ],
           "help": {
-            "text": "List and control windows: list, move, resize, minimize, restore, close, fullscreen, raise"
+            "text": "Choose a menu item by path",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App whose menu bar to use: name or platform id (default: the frontmost app)",
+                "default": ""
+              },
+              {
+                "name": "path",
+                "text": "Menu item path, for example File > Save"
+              },
+              {
+                "name": "depth",
+                "text": "Menu levels to list: 1 = menu titles, 2 = their items (default), 3+ = submenus (provider default: 2)",
+                "default": ""
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:dialog",
+      "commands": [
+        {
+          "name": "read",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch dialog:read values(provider) params(app)"
+          ],
+          "help": {
+            "text": "Read the current dialog, buttons and fields",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App to check: name or platform id (default: the frontmost app, then system alerts)",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
           }
         },
         {
-          "name": "clipboard",
+          "name": "click",
           "execute": [
-            "profile:computer:clipboard"
+            "${packageDir}/aux4-computer dispatch dialog:click values(provider) params(app, button, mode, format)"
           ],
           "help": {
-            "text": "Copy and paste through the clipboard (with an app), or read it"
+            "text": "Press a dialog button by title",
+            "variables": [
+              {
+                "name": "app",
+                "text": "App to check: name or platform id (default: the frontmost app, then system alerts)",
+                "default": ""
+              },
+              {
+                "name": "button",
+                "text": "Button title"
+              },
+              {
+                "name": "mode",
+                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
+                "default": "",
+                "options": [
+                  "auto",
+                  "background",
+                  "foreground"
+                ]
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.",
+                "default": "interactive",
+                "options": [
+                  "interactive",
+                  "json"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:process",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-computer process list values(provider)"
+          ],
+          "help": {
+            "text": "List processes on this computer",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
           }
         },
         {
-          "name": "stop",
+          "name": "info",
           "execute": [
-            "${packageDir}/aux4-computer stop"
+            "${packageDir}/aux4-computer process info values(provider) params(pid)"
           ],
           "help": {
-            "text": "Turn on the shared stop switch: every provider refuses input and state-changing commands until 'resume'"
+            "text": "Show one process by PID",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "find",
+          "execute": [
+            "${packageDir}/aux4-computer process find values(provider) params(name)"
+          ],
+          "help": {
+            "text": "Find processes by case-insensitive name substring",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Part of a process name",
+                "arg": true,
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "start",
+          "execute": [
+            "${packageDir}/aux4-computer process start values(provider) params(command, args)"
+          ],
+          "help": {
+            "text": "Start an executable with an optional JSON array of arguments",
+            "variables": [
+              {
+                "name": "command",
+                "text": "Executable name or path, run without a shell",
+                "arg": true,
+                "default": ""
+              },
+              {
+                "name": "args",
+                "text": "JSON array of strings",
+                "default": "[]"
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "suspend",
+          "execute": [
+            "${packageDir}/aux4-computer process suspend values(provider) params(pid)"
+          ],
+          "help": {
+            "text": "Pause a running process",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
           }
         },
         {
           "name": "resume",
           "execute": [
-            "${packageDir}/aux4-computer resume"
+            "${packageDir}/aux4-computer process resume values(provider) params(pid)"
           ],
           "help": {
-            "text": "Turn off the shared stop switch so input and state-changing commands run again"
+            "text": "Continue a suspended process",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
           }
         },
         {
-          "name": "log",
+          "name": "terminate",
           "execute": [
-            "${packageDir}/aux4-computer log values(limit)"
+            "${packageDir}/aux4-computer process terminate values(provider) params(pid)"
           ],
           "help": {
-            "text": "Show the most recent entries of the shared action log (every input/state command any provider ran or refused)",
+            "text": "Request a graceful shutdown",
             "variables": [
               {
-                "name": "limit",
-                "text": "Number of recent entries to show, oldest first",
-                "default": "20"
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "kill",
+          "execute": [
+            "${packageDir}/aux4-computer process kill values(provider) params(pid)"
+          ],
+          "help": {
+            "text": "Force a process to exit",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "wait",
+          "execute": [
+            "${packageDir}/aux4-computer process wait values(provider) params(pid, timeout)"
+          ],
+          "help": {
+            "text": "Wait for a process to exit",
+            "variables": [
+              {
+                "name": "pid",
+                "text": "Explicit positive process ID",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Maximum wait, for example 500ms or 30s",
+                "default": "30s"
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:provider",
+      "commands": [
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-computer providers values(provider)"
+          ],
+          "help": {
+            "text": "List the installed computer providers, their contract version, capabilities and which one this OS uses",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Also probe this provider name (beyond mac, linux and win)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "info",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch provider:info values(provider)"
+          ],
+          "help": {
+            "text": "Describe the current provider: name, contract version, platform, version, capabilities, permissions",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "notes",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch provider:notes values(provider)"
+          ],
+          "help": {
+            "text": "Print the current provider's platform notes for agents (markdown)",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "permissions",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch provider:permissions values(provider)"
+          ],
+          "help": {
+            "text": "Check Accessibility and Screen Recording permission status",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
               }
             ]
           }
@@ -1147,454 +2231,6 @@
                 "name": "dir",
                 "text": "Directory to run from; run it from a provider's package/ directory to test that working copy",
                 "default": "."
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "computer:window",
-      "commands": [
-        {
-          "name": "list",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch window:list values(provider) params(app)"
-          ],
-          "help": {
-            "text": "List an app's windows (index, ref, title, frame, minimized, fullscreen, main, focused)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose windows to list: name or platform id (default: the frontmost app)",
-                "default": "",
-                "arg": true
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "move",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch window:move values(provider) params(app, title, index, x, y, mode)"
-          ],
-          "help": {
-            "text": "Move a window so its top-left corner is at --x/--y (screen points); returns the frame before and after",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: name or platform id (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "x",
-                "text": "Screen x of the window's top-left corner (negative: --x=-100)",
-                "default": ""
-              },
-              {
-                "name": "y",
-                "text": "Screen y of the window's top-left corner",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "resize",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch window:resize values(provider) params(app, title, index, width, height, mode)"
-          ],
-          "help": {
-            "text": "Resize a window to --width/--height (points; give one to keep the other); returns the frame before and after",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: name or platform id (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "width",
-                "text": "New width in points (default: keep)",
-                "default": ""
-              },
-              {
-                "name": "height",
-                "text": "New height in points (default: keep)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "minimize",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch window:minimize values(provider) params(app, title, index, mode)"
-          ],
-          "help": {
-            "text": "Minimize a window",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: name or platform id (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "restore",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch window:restore values(provider) params(app, title, index, mode)"
-          ],
-          "help": {
-            "text": "Restore a minimized window (without bringing its app to the front)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: name or platform id (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "close",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch window:close values(provider) params(app, title, index, mode)"
-          ],
-          "help": {
-            "text": "Close a window with its close button; reports the 'save changes?' sheet if the app asks",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: name or platform id (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "fullscreen",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch window:fullscreen values(provider) params(app, title, index, enabled, mode)"
-          ],
-          "help": {
-            "text": "Enter or leave full screen (enabled true|false)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: name or platform id (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "enabled",
-                "text": "true to enter full screen, false to leave it (provider default: true)",
-                "default": "",
-                "arg": true,
-                "options": [
-                  "true",
-                  "false"
-                ]
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to bringing the app forward only if that isn't possible; background: never fall back (error instead); foreground: bring the app forward first (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "raise",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch window:raise values(provider) params(app, title, index, mode)"
-          ],
-          "help": {
-            "text": "Raise a window and bring its app to the front (always real foreground)",
-            "variables": [
-              {
-                "name": "app",
-                "text": "App whose window to use: name or platform id (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "title",
-                "text": "Window title (exact, then contained; case-insensitive); default: the app's main window",
-                "default": ""
-              },
-              {
-                "name": "index",
-                "text": "Window index from 'window list' (instead of --title)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default) or foreground; background is refused (raising is foreground by nature) (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "computer:clipboard",
-      "commands": [
-        {
-          "name": "copy",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch clipboard:copy values(provider) params(text, app, mode)"
-          ],
-          "help": {
-            "text": "Copy to the clipboard: with --text, write it directly; without, copy the app's current selection (background by default) and return it",
-            "variables": [
-              {
-                "name": "text",
-                "text": "Text to put on the clipboard; omit to copy the current selection",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "App whose selection to copy (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "paste",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch clipboard:paste values(provider) params(text, app, mode)"
-          ],
-          "help": {
-            "text": "Paste the clipboard into the focused element of an app (background by default); with --text, write it to the clipboard first",
-            "variables": [
-              {
-                "name": "text",
-                "text": "Text to put on the clipboard before pasting; omit to paste the current clipboard contents",
-                "default": ""
-              },
-              {
-                "name": "app",
-                "text": "App to paste into (default: the frontmost app)",
-                "default": ""
-              },
-              {
-                "name": "mode",
-                "text": "auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto)",
-                "default": "",
-                "options": [
-                  "auto",
-                  "background",
-                  "foreground"
-                ]
-              },
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
-              }
-            ]
-          }
-        },
-        {
-          "name": "read",
-          "execute": [
-            "${packageDir}/aux4-computer dispatch clipboard:read values(provider)"
-          ],
-          "help": {
-            "text": "Read the current clipboard text (no side effects)",
-            "variables": [
-              {
-                "name": "provider",
-                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
-                "env": "AUX4_COMPUTER_PROVIDER",
-                "default": ""
               }
             ]
           }
@@ -1632,6 +2268,15 @@
     {
       "name": "ai:skill:computer",
       "commands": [
+        {
+          "name": "brief",
+          "execute": [
+            "cat ${packageDir}/instructions/brief.md"
+          ],
+          "help": {
+            "text": "Print compact desktop guidance for agents without loading platform notes"
+          }
+        },
         {
           "name": "prompt",
           "execute": [

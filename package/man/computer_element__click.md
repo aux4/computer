@@ -1,0 +1,24 @@
+#### Description
+
+Press an element using its current accessibility reference. Use a fresh element reference from `state` or `element find`. Use `mouse click` for coordinates. On Linux, `--app` and `--label` can target a unique visible button.
+
+#### Usage
+
+```bash
+aux4 computer element click [--button <value>] [--count <value>] [--element <value>] [--label <value>] [--app <value>] [--mode <value>] [--provider <value>] [--format <value>]
+```
+
+- `--button`  left or right (provider default: left).
+- `--count`  Click count (2 for double-click) (provider default: 1).
+- `--element`  Current element reference from state, element read or element find.
+- `--label`  Exact visible button label in --app (Linux). Use instead of --element or coordinates.
+- `--app`  Target app, defaulting to the frontmost app.
+- `--mode`  auto (default): act in the background, fall back to real input only if that isn't possible; background: never fall back (error instead); foreground: always use real input (provider default: auto).
+- `--provider`  Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER).
+- `--format`  Agents should omit --format to receive updated controls (interactive). Use json for the raw receipt.
+
+#### Example
+
+```bash
+aux4 computer element click --app Editor --element 0.1
+```

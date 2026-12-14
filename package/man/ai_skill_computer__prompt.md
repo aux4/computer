@@ -9,7 +9,7 @@ Prints the computer-use method for agents, in markdown, followed by the current 
 - **Safety** — the stop switch (never resume on your own), the action log, the silent data-loss warning for
   background edits (`"documentEdited": false`), not quitting or closing the person's windows
 - **Permissions and troubleshooting**
-- **Platform notes** — the output of `aux4 computer <provider> notes`. When the provider is missing or predates the
+- **Platform notes** — the output of `aux4 computer <provider> provider notes`. When the provider is missing or predates the
   contract, a short note says what to install or update instead, so the prompt always prints.
 
 Give it to an agent as instructions, e.g. with `aux4 ai agent ask --instructions`.
