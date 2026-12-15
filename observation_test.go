@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestControlVocabulary(t *testing.T) {
@@ -52,24 +53,25 @@ func TestObservationBoundaries(t *testing.T) {
 
 func TestActionRefresh(t *testing.T) {
 	calls := 0
-	observe := func(app string) ([]byte, bool) {
+	observe := func(target target, _ time.Duration) (observation, error) {
+		app := target.App
 		if app != "Editor" {
 			t.Fatal(app)
 		}
 		calls++
-		return []byte(`{"commands":{},"elements":[]}`), true
+		return observation{"commands": observation{}, "elements": []any{}}, nil
 	}
 	for _, raw := range []string{`{"app":"Editor","dryRun":true}`, `{"app":"Editor","error":"denied"}`, `plain receipt`} {
-		got, _ := withState([]byte(raw), "", observe)
+		got, _ := renderFeedback("fake", nil, "state", 0, observe)([]byte(raw))
 		if got != raw || calls != 0 {
 			t.Fatal(got, calls)
 		}
 	}
-	got, err := withState([]byte(`{"app":"Editor","clicked":"2","id":9007199254740993}`), "", observe)
+	got, err := renderFeedback("fake", nil, "state", 0, observe)([]byte(`{"app":"Editor","clicked":"2","id":9007199254740993}`))
 	if err != nil || calls != 1 || !strings.Contains(got, `"state":{"commands":{},"elements":[]}`) || !strings.Contains(got, "9007199254740993") {
 		t.Fatal(got, calls)
 	}
-	got, err = withState([]byte(`{"clicked":"1"}`), "Editor", func(string) ([]byte, bool) { return nil, false })
+	got, err = renderFeedback("fake", options{"app": "Editor"}, "state", 0, func(target, time.Duration) (observation, error) { return nil, nil })([]byte(`{"clicked":"1"}`))
 	if err != nil || !strings.Contains(got, `"clicked":"1"`) || !strings.Contains(got, `"state":null`) {
 		t.Fatal(got, err)
 	}

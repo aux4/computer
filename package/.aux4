@@ -1,7 +1,7 @@
 {
   "scope": "aux4",
   "name": "computer",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "Computer-use for AI agents on any OS: one command surface (screenshot, find, click, type, windows, clipboard...) dispatched to the provider for this operating system, with a shared stop switch, action log, conformance suite and AI skill",
   "license": "Apache-2.0",
   "dependencies": [
@@ -87,7 +87,7 @@
             "profile:computer:clipboard"
           ],
           "help": {
-            "text": "Read, copy and paste clipboard text"
+            "text": "Read, write, watch or clear the clipboard and transfer text or PNG files."
           }
         },
         {
@@ -96,7 +96,7 @@
             "profile:computer:screen"
           ],
           "help": {
-            "text": "List displays, capture images and recognize text"
+            "text": "Capture, inspect, compare, search or stream the screen."
           }
         },
         {
@@ -105,7 +105,7 @@
             "profile:computer:element"
           ],
           "help": {
-            "text": "Inspect and interact with accessibility elements"
+            "text": "Inspect and operate accessible controls by reference."
           }
         },
         {
@@ -188,7 +188,7 @@
         {
           "name": "wait",
           "execute": [
-            "${packageDir}/aux4-computer dispatch wait values(provider) params(text, role, app, gone, source, timeout, interval)"
+            "${packageDir}/aux4-computer dispatch wait values(provider) params(text, role, app, gone, source, timeout, interval, change, stable, region, session, focus, dialog, element, enabled, value)"
           ],
           "help": {
             "text": "Wait until text, an element or an app window appears (or is gone), checking the accessibility tree first, then OCR",
@@ -220,12 +220,13 @@
               },
               {
                 "name": "source",
-                "text": "auto (default): accessibility first, OCR of the app window (or screen) when accessibility has no match; ax (accessibility) or ocr: only that one (provider default: auto)",
+                "text": "auto (default): accessibility first, OCR of the app window (or screen) when accessibility has no match; ax (accessibility) or ocr: only that one (provider default: auto) Use screen for pixel changes.",
                 "default": "",
                 "options": [
                   "auto",
                   "ax",
-                  "ocr"
+                  "ocr",
+                  "screen"
                 ]
               },
               {
@@ -242,6 +243,51 @@
                 "name": "provider",
                 "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
                 "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "change",
+                "text": "Require a change from the initial observation.",
+                "default": ""
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "region",
+                "text": "Fixed display region x,y,width,height in points. Implies screen observation.",
+                "default": ""
+              },
+              {
+                "name": "session",
+                "text": "Read samples from this named session instead of polling the provider.",
+                "default": ""
+              },
+              {
+                "name": "focus",
+                "text": "Wait for the target app to be frontmost (true) or in the background (false).",
+                "default": ""
+              },
+              {
+                "name": "dialog",
+                "text": "Wait for an open dialog (true) or its absence (false).",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference to inspect.",
+                "default": ""
+              },
+              {
+                "name": "enabled",
+                "text": "Require the element to be enabled or disabled.",
+                "default": ""
+              },
+              {
+                "name": "value",
+                "text": "Exact accessible value required on the element.",
                 "default": ""
               }
             ]
@@ -280,6 +326,117 @@
               }
             ]
           }
+        },
+        {
+          "name": "session",
+          "execute": [
+            "profile:computer:session"
+          ],
+          "help": {
+            "text": "Share observations or opt into a local control session."
+          }
+        },
+        {
+          "name": "watch",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch watch values(provider) params(app, region, source, session, interval, timeout, limit)"
+          ],
+          "help": {
+            "text": "Stream changes as JSON Lines until interrupted or a limit is reached.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "region",
+                "text": "Fixed display region x,y,width,height in points. Implies screen observation.",
+                "default": ""
+              },
+              {
+                "name": "source",
+                "text": "Observe accessibility state (ax) or screen pixels (screen).",
+                "default": ""
+              },
+              {
+                "name": "session",
+                "text": "Read samples from this named session instead of polling the provider.",
+                "default": ""
+              },
+              {
+                "name": "interval",
+                "text": "Delay between checks, such as 250ms.",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Stop after this duration.",
+                "default": ""
+              },
+              {
+                "name": "limit",
+                "text": "Stop after emitting this many events.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "overlay",
+          "execute": [
+            "profile:computer:overlay"
+          ],
+          "help": {
+            "text": "Show temporary click-through annotations."
+          }
+        },
+        {
+          "name": "event",
+          "execute": [
+            "profile:computer:event"
+          ],
+          "help": {
+            "text": "Subscribe to desktop events."
+          }
+        },
+        {
+          "name": "inspect",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch inspect values(provider) params(x, y, app)"
+          ],
+          "help": {
+            "text": "Inspect the app, window, element, available actions, OCR and pixel at a screen point.",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Screen X coordinate.",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen Y coordinate.",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
         }
       ]
     },
@@ -306,7 +463,7 @@
         {
           "name": "open",
           "execute": [
-            "${packageDir}/aux4-computer dispatch app:open values(provider) params(app, mode, file, url, wait, hidden, format)"
+            "${packageDir}/aux4-computer dispatch app:open values(provider) params(app, mode, file, url, wait, hidden, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Open an app, a file or a URL without bringing anything to the front (by default); optionally wait for its window",
@@ -365,6 +522,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -372,7 +566,7 @@
         {
           "name": "focus",
           "execute": [
-            "${packageDir}/aux4-computer dispatch app:focus values(provider) params(app, format)"
+            "${packageDir}/aux4-computer dispatch app:focus values(provider) params(app, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Bring a running application to the foreground (always real foreground)",
@@ -396,6 +590,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -425,7 +656,7 @@
         {
           "name": "unhide",
           "execute": [
-            "${packageDir}/aux4-computer dispatch app:unhide values(provider) params(app, format)"
+            "${packageDir}/aux4-computer dispatch app:unhide values(provider) params(app, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Show a hidden app again without bringing it to the front",
@@ -449,6 +680,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -520,7 +788,7 @@
         {
           "name": "move",
           "execute": [
-            "${packageDir}/aux4-computer dispatch window:move values(provider) params(app, title, index, x, y, mode, format)"
+            "${packageDir}/aux4-computer dispatch window:move values(provider) params(app, title, index, x, y, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Move a window so its top-left corner is at --x/--y (screen points); returns the frame before and after",
@@ -574,6 +842,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -581,7 +886,7 @@
         {
           "name": "resize",
           "execute": [
-            "${packageDir}/aux4-computer dispatch window:resize values(provider) params(app, title, index, width, height, mode, format)"
+            "${packageDir}/aux4-computer dispatch window:resize values(provider) params(app, title, index, width, height, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Resize a window to --width/--height (points; give one to keep the other); returns the frame before and after",
@@ -635,6 +940,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -642,7 +984,7 @@
         {
           "name": "minimize",
           "execute": [
-            "${packageDir}/aux4-computer dispatch window:minimize values(provider) params(app, title, index, mode, format)"
+            "${packageDir}/aux4-computer dispatch window:minimize values(provider) params(app, title, index, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Minimize a window",
@@ -686,6 +1028,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -693,7 +1072,7 @@
         {
           "name": "restore",
           "execute": [
-            "${packageDir}/aux4-computer dispatch window:restore values(provider) params(app, title, index, mode, format)"
+            "${packageDir}/aux4-computer dispatch window:restore values(provider) params(app, title, index, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Restore a minimized window (without bringing its app to the front)",
@@ -737,6 +1116,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -786,7 +1202,7 @@
         {
           "name": "fullscreen",
           "execute": [
-            "${packageDir}/aux4-computer dispatch window:fullscreen values(provider) params(app, title, index, enabled, mode, format)"
+            "${packageDir}/aux4-computer dispatch window:fullscreen values(provider) params(app, title, index, enabled, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Enter or leave full screen (enabled true|false)",
@@ -840,6 +1256,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -847,7 +1300,7 @@
         {
           "name": "raise",
           "execute": [
-            "${packageDir}/aux4-computer dispatch window:raise values(provider) params(app, title, index, mode, format)"
+            "${packageDir}/aux4-computer dispatch window:raise values(provider) params(app, title, index, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Raise a window and bring its app to the front (always real foreground)",
@@ -891,6 +1344,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -903,7 +1393,7 @@
         {
           "name": "click",
           "execute": [
-            "${packageDir}/aux4-computer dispatch mouse:click values(provider) params(x, y, button, count, app, mode, format)"
+            "${packageDir}/aux4-computer dispatch mouse:click values(provider) params(x, y, button, count, app, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Click at screen coordinates or coordinates relative to an app window",
@@ -957,6 +1447,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -964,7 +1491,7 @@
         {
           "name": "move",
           "execute": [
-            "${packageDir}/aux4-computer dispatch mouse:move values(provider) params(x, y, format)"
+            "${packageDir}/aux4-computer dispatch mouse:move values(provider) params(x, y, format, feedback, stable, duration, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Move the mouse cursor to screen coordinates (always real foreground)",
@@ -991,6 +1518,48 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 300ms or 1s. Maximum 1m. Down releases automatically after 15s by default.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -998,26 +1567,30 @@
         {
           "name": "drag",
           "execute": [
-            "${packageDir}/aux4-computer dispatch mouse:drag values(provider) params(x, y, toX, toY, format)"
+            "${packageDir}/aux4-computer dispatch mouse:drag values(provider) params(x, y, toX, toY, format, feedback, stable, duration, path, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Drag the mouse from one point to another (always real foreground)",
             "variables": [
               {
                 "name": "x",
-                "text": "Start X coordinate"
+                "text": "Start X coordinate",
+                "default": ""
               },
               {
                 "name": "y",
-                "text": "Start Y coordinate"
+                "text": "Start Y coordinate",
+                "default": ""
               },
               {
                 "name": "toX",
-                "text": "End X coordinate"
+                "text": "End X coordinate",
+                "default": ""
               },
               {
                 "name": "toY",
-                "text": "End Y coordinate"
+                "text": "End Y coordinate",
+                "default": ""
               },
               {
                 "name": "provider",
@@ -1033,6 +1606,53 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 300ms or 1s. Maximum 1m. Down releases automatically after 15s by default.",
+                "default": ""
+              },
+              {
+                "name": "path",
+                "text": "JSON file containing an array of {x,y} points instead of start and end coordinates.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1040,7 +1660,7 @@
         {
           "name": "scroll",
           "execute": [
-            "${packageDir}/aux4-computer dispatch mouse:scroll values(provider) params(x, y, dx, dy, app, mode, direction, format)"
+            "${packageDir}/aux4-computer dispatch mouse:scroll values(provider) params(x, y, dx, dy, app, mode, format, direction, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Scroll down under the mouse by default, or target an app or coordinates",
@@ -1100,6 +1720,43 @@
                 "text": "Scroll up or down by the magnitude of --dy (default 200 pixels)",
                 "default": "",
                 "arg": true
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1120,6 +1777,198 @@
               }
             ]
           }
+        },
+        {
+          "name": "hover",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch mouse:hover values(provider) params(x, y, duration, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Move the pointer over a screen point without clicking.",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Screen X coordinate.",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen Y coordinate.",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 300ms or 1s. Maximum 1m. Down releases automatically after 15s by default.",
+                "default": ""
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "down",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch mouse:down values(provider) params(button, duration, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Press and hold a foreground button until up, stop or timeout.",
+            "variables": [
+              {
+                "name": "button",
+                "text": "Pointer button: left, middle or right.",
+                "default": "left"
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 300ms or 1s. Maximum 1m. Down releases automatically after 15s by default.",
+                "default": ""
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "up",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch mouse:up values(provider) params(button, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Release a foreground button.",
+            "variables": [
+              {
+                "name": "button",
+                "text": "Pointer button: left, middle or right.",
+                "default": "left"
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
         }
       ]
     },
@@ -1129,7 +1978,7 @@
         {
           "name": "type",
           "execute": [
-            "${packageDir}/aux4-computer dispatch keyboard:type values(provider) params(text, delay, app, mode, format)"
+            "${packageDir}/aux4-computer dispatch keyboard:type values(provider) params(text, delay, app, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Type unicode-safe text into the focused element of an app; in the background by default",
@@ -1173,6 +2022,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1180,7 +2066,7 @@
         {
           "name": "shortcut",
           "execute": [
-            "${packageDir}/aux4-computer dispatch keyboard:shortcut values(provider) params(keys, delay, app, mode, format)"
+            "${packageDir}/aux4-computer dispatch keyboard:shortcut values(provider) params(keys, delay, app, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Press a keyboard shortcut, e.g. cmd+s on macOS, ctrl+s on Linux/Windows",
@@ -1224,6 +2110,293 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "press",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch keyboard:press values(provider) params(key, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Press and release one foreground key.",
+            "variables": [
+              {
+                "name": "key",
+                "text": "Single key such as enter, shift, ctrl, space, a, left or f5.",
+                "default": "",
+                "arg": true
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "hold",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch keyboard:hold values(provider) params(key, duration, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Hold a foreground key for a duration, then release it.",
+            "variables": [
+              {
+                "name": "key",
+                "text": "Single key such as enter, shift, ctrl, space, a, left or f5.",
+                "default": "",
+                "arg": true
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 300ms or 1s. Maximum 1m. Down releases automatically after 15s by default.",
+                "default": ""
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "down",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch keyboard:down values(provider) params(key, duration, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Press and hold a foreground key until up, stop or timeout.",
+            "variables": [
+              {
+                "name": "key",
+                "text": "Single key such as enter, shift, ctrl, space, a, left or f5.",
+                "default": "",
+                "arg": true
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 300ms or 1s. Maximum 1m. Down releases automatically after 15s by default.",
+                "default": ""
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "up",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch keyboard:up values(provider) params(key, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Release a foreground key.",
+            "variables": [
+              {
+                "name": "key",
+                "text": "Single key such as enter, shift, ctrl, space, a, left or f5.",
+                "default": "",
+                "arg": true
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1236,7 +2409,7 @@
         {
           "name": "copy",
           "execute": [
-            "${packageDir}/aux4-computer dispatch clipboard:copy values(provider) params(text, app, mode, format)"
+            "${packageDir}/aux4-computer dispatch clipboard:copy values(provider) params(text, app, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Copy to the clipboard: with --text, write it directly; without, copy the app's current selection (background by default) and return it",
@@ -1275,6 +2448,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1282,7 +2492,7 @@
         {
           "name": "paste",
           "execute": [
-            "${packageDir}/aux4-computer dispatch clipboard:paste values(provider) params(text, app, mode, format)"
+            "${packageDir}/aux4-computer dispatch clipboard:paste values(provider) params(text, app, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Paste the clipboard into the focused element of an app (background by default); with --text, write it to the clipboard first",
@@ -1321,6 +2531,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1328,11 +2575,109 @@
         {
           "name": "read",
           "execute": [
-            "${packageDir}/aux4-computer dispatch clipboard:read values(provider)"
+            "${packageDir}/aux4-computer dispatch clipboard:read values(provider) params(output)"
           ],
           "help": {
-            "text": "Read the current clipboard text (no side effects)",
+            "text": "Read clipboard text as JSON or save UTF-8 or PNG data to a file.",
             "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "output",
+                "text": "Destination .png or UTF-8 file.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "formats",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch clipboard:formats values(provider)"
+          ],
+          "help": {
+            "text": "List native clipboard formats.",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "clear",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch clipboard:clear values(provider)"
+          ],
+          "help": {
+            "text": "Clear the clipboard.",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "watch",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch clipboard:watch values(provider) params(interval, timeout, limit)"
+          ],
+          "help": {
+            "text": "Watch for clipboard changes without printing contents.",
+            "variables": [
+              {
+                "name": "interval",
+                "text": "Delay between checks, such as 250ms.",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              },
+              {
+                "name": "limit",
+                "text": "Stop after emitting this many events.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "write",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch clipboard:write values(provider) params(text, file)"
+          ],
+          "help": {
+            "text": "Write UTF-8 text or a PNG file to the clipboard.",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to use.",
+                "default": ""
+              },
+              {
+                "name": "file",
+                "text": "Input .png or UTF-8 file.",
+                "default": ""
+              },
               {
                 "name": "provider",
                 "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
@@ -1513,6 +2858,213 @@
               }
             ]
           }
+        },
+        {
+          "name": "watch",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:watch values(provider) params(app, region, interval, timeout, limit)"
+          ],
+          "help": {
+            "text": "Stream pixel changes as JSON Lines without retaining screenshots.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "region",
+                "text": "Fixed display region x,y,width,height in points. Implies screen observation.",
+                "default": ""
+              },
+              {
+                "name": "interval",
+                "text": "Delay between checks, such as 250ms.",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Stop after this duration.",
+                "default": ""
+              },
+              {
+                "name": "limit",
+                "text": "Stop after emitting this many events.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "pixel",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:pixel values(provider) params(x, y, input)"
+          ],
+          "help": {
+            "text": "Read the color and alpha at an image or screen point.",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Screen X coordinate.",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen Y coordinate.",
+                "default": ""
+              },
+              {
+                "name": "input",
+                "text": "Optional source PNG or JPEG instead of a live capture.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "inspect",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:inspect values(provider) params(x, y, input)"
+          ],
+          "help": {
+            "text": "Read text and pixel color at an image or screen point.",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Screen X coordinate.",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen Y coordinate.",
+                "default": ""
+              },
+              {
+                "name": "input",
+                "text": "Optional source PNG or JPEG instead of a live capture.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "find",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:find values(provider) params(image, text, input, threshold)"
+          ],
+          "help": {
+            "text": "Locate a same-size image template or OCR text. Returns image coordinates.",
+            "variables": [
+              {
+                "name": "image",
+                "text": "Template PNG or JPEG.",
+                "default": ""
+              },
+              {
+                "name": "text",
+                "text": "Text to use.",
+                "default": ""
+              },
+              {
+                "name": "input",
+                "text": "Optional source PNG or JPEG instead of a live capture.",
+                "default": ""
+              },
+              {
+                "name": "threshold",
+                "text": "Minimum image similarity, greater than zero and up to 1. Default 0.98.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "diff",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:diff values(provider) params(before, after)"
+          ],
+          "help": {
+            "text": "Count changed pixels and return their bounding rectangle.",
+            "variables": [
+              {
+                "name": "before",
+                "text": "Original image file.",
+                "default": ""
+              },
+              {
+                "name": "after",
+                "text": "Updated image file.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "stream",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch screen:stream values(provider) params(region, interval, timeout, limit)"
+          ],
+          "help": {
+            "text": "Stream changed PNG frames as base64 JSON Lines. The first frame is always emitted.",
+            "variables": [
+              {
+                "name": "region",
+                "text": "Fixed display region x,y,width,height in points. Implies screen observation.",
+                "default": ""
+              },
+              {
+                "name": "interval",
+                "text": "Delay between checks, such as 250ms.",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              },
+              {
+                "name": "limit",
+                "text": "Stop after emitting this many events.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
         }
       ]
     },
@@ -1582,7 +3134,7 @@
         {
           "name": "select",
           "execute": [
-            "${packageDir}/aux4-computer dispatch element:select values(provider) params(app, all, text, occurrence, start, length, element, mode, format)"
+            "${packageDir}/aux4-computer dispatch element:select values(provider) params(app, all, text, occurrence, start, length, element, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Select text in the focused (or given) text element through Accessibility; in the background",
@@ -1650,6 +3202,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1657,7 +3246,7 @@
         {
           "name": "set",
           "execute": [
-            "${packageDir}/aux4-computer dispatch element:set values(provider) params(app, element, value, checked, option, mode, format)"
+            "${packageDir}/aux4-computer dispatch element:set values(provider) params(app, element, value, checked, option, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Set an element: a text field or slider value, a checkbox state or a pop-up option; in the background",
@@ -1711,6 +3300,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1718,7 +3344,7 @@
         {
           "name": "click",
           "execute": [
-            "${packageDir}/aux4-computer dispatch element:click values(provider) params(button, count, element, app, mode, label, format)"
+            "${packageDir}/aux4-computer dispatch element:click values(provider) params(button, count, element, label, app, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Press an element using its current accessibility reference",
@@ -1772,6 +3398,462 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "inspect",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:inspect values(provider) params(app, element)"
+          ],
+          "help": {
+            "text": "Inspect the referenced element.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "focus",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:focus values(provider) params(app, element, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Focus the referenced element.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Return interactive feedback or the raw JSON receipt.",
+                "default": "interactive"
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": ""
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "expand",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:expand values(provider) params(app, element, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Expand the referenced element.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Return interactive feedback or the raw JSON receipt.",
+                "default": "interactive"
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": ""
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "collapse",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:collapse values(provider) params(app, element, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Collapse the referenced element.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Return interactive feedback or the raw JSON receipt.",
+                "default": "interactive"
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": ""
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "invoke",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:invoke values(provider) params(app, element, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Invoke the referenced element.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Return interactive feedback or the raw JSON receipt.",
+                "default": "interactive"
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": ""
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "hover",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:hover values(provider) params(app, element, duration, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Hover the referenced element.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 2s.",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Return interactive feedback or the raw JSON receipt.",
+                "default": "interactive"
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": ""
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "scroll",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch element:scroll values(provider) params(app, element, direction, dx, dy, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
+          ],
+          "help": {
+            "text": "Scroll the referenced element.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "direction",
+                "text": "Scroll direction, default down.",
+                "default": ""
+              },
+              {
+                "name": "dx",
+                "text": "Horizontal scroll delta in pixels (provider default: 0)",
+                "default": ""
+              },
+              {
+                "name": "dy",
+                "text": "Vertical delta in pixels. With --direction, use the absolute distance",
+                "default": ""
+              },
+              {
+                "name": "format",
+                "text": "Return interactive feedback or the raw JSON receipt.",
+                "default": "interactive"
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": ""
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1811,7 +3893,7 @@
         {
           "name": "click",
           "execute": [
-            "${packageDir}/aux4-computer dispatch menu:click values(provider) params(app, path, depth, mode, format)"
+            "${packageDir}/aux4-computer dispatch menu:click values(provider) params(app, path, depth, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Choose a menu item by path",
@@ -1854,6 +3936,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -1888,7 +4007,7 @@
         {
           "name": "click",
           "execute": [
-            "${packageDir}/aux4-computer dispatch dialog:click values(provider) params(app, button, mode, format)"
+            "${packageDir}/aux4-computer dispatch dialog:click values(provider) params(app, button, mode, format, feedback, stable, expect-text, expect-role, expect-dialog, timeout)"
           ],
           "help": {
             "text": "Press a dialog button by title",
@@ -1926,6 +4045,43 @@
                   "interactive",
                   "json"
                 ]
+              },
+              {
+                "name": "feedback",
+                "text": "Feedback after success: auto, changes, state, screen or none. Screen saves a temporary PNG.",
+                "default": "",
+                "options": [
+                  "auto",
+                  "changes",
+                  "state",
+                  "screen",
+                  "none"
+                ]
+              },
+              {
+                "name": "stable",
+                "text": "Require an unchanged view for this duration, for example 500ms.",
+                "default": ""
+              },
+              {
+                "name": "expect-text",
+                "text": "Verify text after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-role",
+                "text": "Verify an accessible role after the action.",
+                "default": ""
+              },
+              {
+                "name": "expect-dialog",
+                "text": "Verify that a dialog is present (true) or absent (false).",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
               }
             ]
           }
@@ -2308,6 +4464,500 @@
           ],
           "help": {
             "text": "Computer-use actions bound to the 'computer' playbook context (not loaded globally; see 'aux4 playbook execute')"
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:session",
+      "commands": [
+        {
+          "name": "start",
+          "execute": [
+            "${packageDir}/aux4-computer session start values(provider) params(name, app, region, source, interval, timeout, control)"
+          ],
+          "help": {
+            "text": "Start sampling a view in memory. Expires after 30m by default.",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Session name, using letters, digits, _ or -.",
+                "default": "default",
+                "arg": true
+              },
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "region",
+                "text": "Fixed display region x,y,width,height in points. Implies screen observation.",
+                "default": ""
+              },
+              {
+                "name": "source",
+                "text": "Observe accessibility state (ax) or screen pixels (screen).",
+                "default": ""
+              },
+              {
+                "name": "interval",
+                "text": "Delay between checks, such as 250ms.",
+                "default": ""
+              },
+              {
+                "name": "timeout",
+                "text": "Stop after this duration.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              },
+              {
+                "name": "control",
+                "text": "Set true to accept foreground input and pause on physical takeover. Requires native monitoring.",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "list",
+          "execute": [
+            "${packageDir}/aux4-computer session list values(provider)"
+          ],
+          "help": {
+            "text": "List running observation sessions.",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "snapshot",
+          "execute": [
+            "${packageDir}/aux4-computer session snapshot values(provider) params(name)"
+          ],
+          "help": {
+            "text": "Read the latest sample without another provider call.",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Session name, using letters, digits, _ or -.",
+                "default": "default",
+                "arg": true
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "info",
+          "execute": [
+            "${packageDir}/aux4-computer session info values(provider) params(name)"
+          ],
+          "help": {
+            "text": "Show the target, sample number and status.",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Session name, using letters, digits, _ or -.",
+                "default": "default",
+                "arg": true
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "pause",
+          "execute": [
+            "${packageDir}/aux4-computer session pause values(provider) params(name)"
+          ],
+          "help": {
+            "text": "Pause observation and clear the cached view.",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Session name, using letters, digits, _ or -.",
+                "default": "default",
+                "arg": true
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "resume",
+          "execute": [
+            "${packageDir}/aux4-computer session resume values(provider) params(name)"
+          ],
+          "help": {
+            "text": "Resume sampling the session target.",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Session name, using letters, digits, _ or -.",
+                "default": "default",
+                "arg": true
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "stop",
+          "execute": [
+            "${packageDir}/aux4-computer session stop values(provider) params(name)"
+          ],
+          "help": {
+            "text": "End the session and discard its view.",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Session name, using letters, digits, _ or -.",
+                "default": "default",
+                "arg": true
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "execute",
+          "execute": [
+            "${packageDir}/aux4-computer session execute values(provider) params(name, action, args)"
+          ],
+          "help": {
+            "text": "Run a foreground input action in a control session.",
+            "variables": [
+              {
+                "name": "name",
+                "text": "Session name, using letters, digits, _ or -.",
+                "default": "default",
+                "arg": true
+              },
+              {
+                "name": "action",
+                "text": "Input action, for example keyboard press or mouse move.",
+                "default": ""
+              },
+              {
+                "name": "args",
+                "text": "JSON object of string arguments.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:overlay",
+      "commands": [
+        {
+          "name": "clear",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch overlay:clear values(provider)"
+          ],
+          "help": {
+            "text": "Remove the current overlay.",
+            "variables": [
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "circle",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch overlay:circle values(provider) params(x, y, radius, duration)"
+          ],
+          "help": {
+            "text": "Circle a screen point.",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Screen X coordinate.",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen Y coordinate.",
+                "default": ""
+              },
+              {
+                "name": "radius",
+                "text": "Circle radius in points.",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 2s.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "arrow",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch overlay:arrow values(provider) params(x, y, toX, toY, duration)"
+          ],
+          "help": {
+            "text": "Draw an arrow between two points.",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Screen X coordinate.",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen Y coordinate.",
+                "default": ""
+              },
+              {
+                "name": "toX",
+                "text": "End X coordinate",
+                "default": ""
+              },
+              {
+                "name": "toY",
+                "text": "End Y coordinate",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 2s.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "rectangle",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch overlay:rectangle values(provider) params(x, y, width, height, duration)"
+          ],
+          "help": {
+            "text": "Outline a screen rectangle.",
+            "variables": [
+              {
+                "name": "x",
+                "text": "Screen X coordinate.",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen Y coordinate.",
+                "default": ""
+              },
+              {
+                "name": "width",
+                "text": "Rectangle width.",
+                "default": ""
+              },
+              {
+                "name": "height",
+                "text": "Rectangle height.",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 2s.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "highlight",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch overlay:highlight values(provider) params(app, element, duration)"
+          ],
+          "help": {
+            "text": "Outline an accessible element.",
+            "variables": [
+              {
+                "name": "app",
+                "text": "Target app. Defaults to the frontmost app for accessibility.",
+                "default": ""
+              },
+              {
+                "name": "element",
+                "text": "Current element reference from state, element read or element find",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 2s.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "text",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch overlay:text values(provider) params(text, x, y, duration)"
+          ],
+          "help": {
+            "text": "Show a short message at a point.",
+            "variables": [
+              {
+                "name": "text",
+                "text": "Text to use.",
+                "default": ""
+              },
+              {
+                "name": "x",
+                "text": "Screen X coordinate.",
+                "default": ""
+              },
+              {
+                "name": "y",
+                "text": "Screen Y coordinate.",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 2s.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "draw",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch overlay:draw values(provider) params(path, duration)"
+          ],
+          "help": {
+            "text": "Trace a JSON path of screen points.",
+            "variables": [
+              {
+                "name": "path",
+                "text": "JSON file of {x,y} points.",
+                "default": ""
+              },
+              {
+                "name": "duration",
+                "text": "Duration such as 2s.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "computer:event",
+      "commands": [
+        {
+          "name": "watch",
+          "execute": [
+            "${packageDir}/aux4-computer dispatch event:watch values(provider) params(timeout, limit)"
+          ],
+          "help": {
+            "text": "Subscribe to native desktop events. Keyboard events omit typed characters.",
+            "variables": [
+              {
+                "name": "timeout",
+                "text": "Duration such as 5s. Verification defaults to 5s.",
+                "default": ""
+              },
+              {
+                "name": "limit",
+                "text": "Stop after emitting this many events.",
+                "default": ""
+              },
+              {
+                "name": "provider",
+                "text": "Provider to use: mac, linux or win (default: the one for this operating system; env AUX4_COMPUTER_PROVIDER)",
+                "env": "AUX4_COMPUTER_PROVIDER",
+                "default": ""
+              }
+            ]
           }
         }
       ]

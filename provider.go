@@ -25,9 +25,10 @@ var providerNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 // coreCommands are the names in the core's `computer` profile. A provider can't use one of them as its name:
 // `aux4 computer <name>` would run the core command instead.
 var coreCommands = map[string]bool{
+	"inspect": true, "overlay": true, "event": true,
 	"app": true, "window": true, "mouse": true, "keyboard": true, "clipboard": true,
 	"screen": true, "element": true, "menu": true, "dialog": true, "process": true,
-	"provider": true, "state": true, "wait": true, "stop": true, "resume": true, "log": true,
+	"session": true, "watch": true, "provider": true, "state": true, "wait": true, "stop": true, "resume": true, "log": true,
 }
 
 // validateProviderName fails unless name can be a provider name.

@@ -25,3 +25,5 @@ aux4 computer clipboard read
 ```json
 {"text":"hello"}
 ```
+
+- `--output`  Destination .png or UTF-8 file.

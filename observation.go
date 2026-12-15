@@ -103,7 +103,7 @@ func controlKind(role string) (string, string) {
 }
 
 func compactControl(e observation) string {
-	for _, k := range []string{"frame", "center", "windowCenter", "action"} {
+	for _, k := range []string{"frame", "center", "windowCenter", "action", "actions"} {
 		delete(e, k)
 	}
 	raw, _ := e["role"].(string)

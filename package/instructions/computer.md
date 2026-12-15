@@ -4,9 +4,22 @@ Drive desktop apps with `aux4 computer <command>`: look (state, find, ocr, scree
 The same commands work on macOS, Linux and Windows: aux4/computer sends each one to the provider for this operating
 system (`aux4 computer provider list` shows which one and what it can do). `--provider <name>` picks one explicitly.
 
-Every command prints one JSON object on stdout (errors: JSON on stderr, exit code 1). Assume a person is using this
+Most commands print one JSON object on stdout (errors: JSON on stderr, exit code 1). Assume a person is using this
 computer: actions go to the app in the background where the platform allows it, without moving their cursor or
 bringing the app forward. Check `mode` in each result.
+
+## Feedback and observation
+
+Read the action receipt first. A matching before and after view does not prove the action failed. Never repeat an uncertain write. Use `--feedback changes` to inspect differences, `--feedback state` for current controls, or `--feedback screen` when pixels are necessary. Screen feedback saves a temporary image.
+Use native `wait --text` when the expected content is known. For an unpredictable transition, use `wait --change true --stable 300ms`. Use `--stable` alone if the action may already have finished.
+Use `watch --timeout 5s` for a bounded JSON Lines stream. Scope it to the app or a fixed region. Use `session start` and `session snapshot` to share repeated reads. Stop your session when finished.
+Use foreground key and button events only when needed. Check focus and release held inputs promptly with `up`.
+
+For predictable sequences, use `aux4 playbook execute` with `on context computer`. Use `with feedback "changes"` to inspect results and `verify text "Saved"` to check a known outcome. Use `aux4 playbook execute steps.txt --stream true` for live feedback.
+
+Use `--expect-text Saved --timeout 5s` when an action must produce a specific result. A failed verification can follow a successful action. Inspect before retrying. Use `inspect --x 450 --y 320` to relate screen text to a control, or `screen find --image icon.png` for visual targets. Prefer control references when available. Treat clipboard and screen data as private.
+
+A control session requires explicit `--control true`. Stop sending actions on takeover. Wait for the user to return control before resuming. Read a fresh snapshot before the next action.
 
 ## Choose the target
 

@@ -10,10 +10,10 @@ actions:
   # it as an empty string.
 
   - expression: "open {app}"
-    execute: "aux4 computer app open param(app)"
+    execute: "aux4 computer app open param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "focus {app}"
-    execute: "aux4 computer app focus param(app)"
+    execute: "aux4 computer app focus param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "quit {app}"
     execute: "aux4 computer app quit param(app)"
@@ -31,10 +31,10 @@ actions:
     execute: "aux4 computer element find --text value(text) param(app)"
 
   - expression: "wait for {text} in {app}"
-    execute: "aux4 computer wait --text value(text) param(app)"
+    execute: "aux4 computer wait --text value(text) param(app) param(timeout) param(interval)"
 
   - expression: "wait for {text}"
-    execute: "aux4 computer wait --text value(text) param(app)"
+    execute: "aux4 computer wait --text value(text) param(app) param(timeout) param(interval)"
 
   # "click on {name}" resolves the label to coordinates via "find" (read-only)
   # and clicks through the front door; no --name flag exists on "click".
@@ -45,63 +45,63 @@ actions:
   # via value(app) there; the actual --app flag on find/click uses param(app)
   # so it is omitted, not passed empty, when unset.
   - expression: "click on {name} in {app}"
-    execute: "X=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.x // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.x // empty) end') && Y=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.y // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.y // empty) end') && if [ x$X = x ] || [ x$Y = x ]; then echo No element matching value(name) found >&2; exit 1; fi && aux4 computer mouse click --x $X --y $Y param(app)"
+    execute: "X=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.x // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.x // empty) end') && Y=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.y // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.y // empty) end') && if [ x$X = x ] || [ x$Y = x ]; then echo No element matching value(name) found >&2; exit 1; fi && aux4 computer mouse click --x=$X --y=$Y param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "click on {name}"
-    execute: "X=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.x // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.x // empty) end') && Y=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.y // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.y // empty) end') && if [ x$X = x ] || [ x$Y = x ]; then echo No element matching value(name) found >&2; exit 1; fi && aux4 computer mouse click --x $X --y $Y param(app)"
+    execute: "X=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.x // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.x // empty) end') && Y=$(aux4 computer element find --text value(name) param(app) | jq -r --arg app value(app) 'if ($app|length)>0 then ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].windowCenter.y // empty) else ((.matches | map(select(.frame.width>0 and .frame.height>0)))[0].center.y // empty) end') && if [ x$X = x ] || [ x$Y = x ]; then echo No element matching value(name) found >&2; exit 1; fi && aux4 computer mouse click --x=$X --y=$Y param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "click at {x} {y} in {app}"
-    execute: "aux4 computer mouse click --x value(x) --y value(y) param(app)"
+    execute: "aux4 computer mouse click --x=value(x) --y=value(y) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
     params:
       x: -?\d+
       y: -?\d+
 
   - expression: "click at {x} {y}"
-    execute: "aux4 computer mouse click --x value(x) --y value(y) param(app)"
+    execute: "aux4 computer mouse click --x=value(x) --y=value(y) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
     params:
       x: -?\d+
       y: -?\d+
 
   - expression: "type {text} in {app}"
-    execute: "aux4 computer keyboard type --text value(text) param(app)"
+    execute: "aux4 computer keyboard type --text value(text) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "type {text}"
-    execute: "aux4 computer keyboard type --text value(text) param(app)"
+    execute: "aux4 computer keyboard type --text value(text) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "shortcut {keys} in {app}"
-    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app)"
+    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "shortcut {keys}"
-    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app)"
+    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "press {keys} in {app}"
-    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app)"
+    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "press {keys}"
-    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app)"
+    execute: "aux4 computer keyboard shortcut --keys value(keys) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "scroll down {amount} in {app}"
-    execute: "aux4 computer mouse scroll --direction down --dy value(amount) param(app)"
+    execute: "aux4 computer mouse scroll --direction down --dy value(amount) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
     params:
       amount: \d+
 
   - expression: "scroll down {amount}"
-    execute: "aux4 computer mouse scroll --direction down --dy value(amount) param(app)"
+    execute: "aux4 computer mouse scroll --direction down --dy value(amount) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
     params:
       amount: \d+
 
   - expression: "scroll up {amount} in {app}"
-    execute: "aux4 computer mouse scroll --direction up --dy value(amount) param(app)"
+    execute: "aux4 computer mouse scroll --direction up --dy value(amount) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
     params:
       amount: \d+
 
   - expression: "scroll up {amount}"
-    execute: "aux4 computer mouse scroll --direction up --dy value(amount) param(app)"
+    execute: "aux4 computer mouse scroll --direction up --dy value(amount) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
     params:
       amount: \d+
 
   - expression: "drag from {x} {y} to {toX} {toY}"
-    execute: "aux4 computer mouse drag --x value(x) --y value(y) --toX value(toX) --toY value(toY)"
+    execute: "aux4 computer mouse drag --x=value(x) --y=value(y) --toX=value(toX) --toY=value(toY) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
     params:
       x: -?\d+
       y: -?\d+
@@ -109,16 +109,16 @@ actions:
       toY: -?\d+
 
   - expression: "menu {path} in {app}"
-    execute: "aux4 computer menu click --path value(path) param(app)"
+    execute: "aux4 computer menu click --path value(path) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "menu {path}"
-    execute: "aux4 computer menu click --path value(path) param(app)"
+    execute: "aux4 computer menu click --path value(path) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "press {button} dialog button in {app}"
-    execute: "aux4 computer dialog click --button value(button) param(app)"
+    execute: "aux4 computer dialog click --button value(button) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "press {button} dialog button"
-    execute: "aux4 computer dialog click --button value(button) param(app)"
+    execute: "aux4 computer dialog click --button value(button) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "dialog in {app}"
     execute: "aux4 computer dialog read param(app)"
@@ -151,16 +151,337 @@ actions:
     execute: "aux4 computer screen ocr param(app)"
 
   - expression: "clipboard copy in {app}"
-    execute: "aux4 computer clipboard copy param(app)"
+    execute: "aux4 computer clipboard copy param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "clipboard copy"
-    execute: "aux4 computer clipboard copy param(app)"
+    execute: "aux4 computer clipboard copy param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "clipboard paste {text} in {app}"
-    execute: "aux4 computer clipboard paste --text value(text) param(app)"
+    execute: "aux4 computer clipboard paste --text value(text) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "clipboard paste {text}"
-    execute: "aux4 computer clipboard paste --text value(text) param(app)"
+    execute: "aux4 computer clipboard paste --text value(text) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
 
   - expression: "clipboard read"
     execute: "aux4 computer clipboard read"
+
+  # Conditions use the block timeout and polling interval. A block's action
+  # settling time does not implicitly change a standalone wait.
+
+  - expression: "verify text {text} in {app}"
+    execute: "aux4 computer wait --text value(text) param(timeout) param(interval) param(app)"
+
+  - expression: "verify text {text}"
+    execute: "aux4 computer wait --text value(text) param(timeout) param(interval) param(app)"
+
+  - expression: "wait for change in {app}"
+    execute: "aux4 computer wait --change true param(timeout) param(interval) param(app)"
+
+  - expression: "wait for change"
+    execute: "aux4 computer wait --change true param(timeout) param(interval) param(app)"
+
+  - expression: "wait until stable for {duration} in {app}"
+    execute: "aux4 computer wait --stable value(duration) param(timeout) param(interval) param(app)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "wait until stable for {duration}"
+    execute: "aux4 computer wait --stable value(duration) param(timeout) param(interval) param(app)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "wait for change then stable for {duration} in {app}"
+    execute: "aux4 computer wait --change true --stable value(duration) param(timeout) param(interval) param(app)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "wait for change then stable for {duration}"
+    execute: "aux4 computer wait --change true --stable value(duration) param(timeout) param(interval) param(app)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "wait for dialog in {app}"
+    execute: "aux4 computer wait --dialog true param(timeout) param(interval) param(app)"
+
+  - expression: "wait for dialog"
+    execute: "aux4 computer wait --dialog true param(timeout) param(interval) param(app)"
+
+  - expression: "wait for dialog to disappear in {app}"
+    execute: "aux4 computer wait --dialog false param(timeout) param(interval) param(app)"
+
+  - expression: "wait for dialog to disappear"
+    execute: "aux4 computer wait --dialog false param(timeout) param(interval) param(app)"
+
+  - expression: "wait for focus in {app}"
+    execute: "aux4 computer wait --focus true param(timeout) param(interval) param(app)"
+
+  - expression: "wait for focus"
+    execute: "aux4 computer wait --focus true param(timeout) param(interval) param(app)"
+
+  - expression: "wait for element {ref} to be enabled in {app}"
+    execute: "aux4 computer wait --element value(ref) --enabled true param(timeout) param(interval) param(app)"
+
+  - expression: "wait for element {ref} to be enabled"
+    execute: "aux4 computer wait --element value(ref) --enabled true param(timeout) param(interval) param(app)"
+
+  - expression: "wait for element {ref} to be disabled in {app}"
+    execute: "aux4 computer wait --element value(ref) --enabled false param(timeout) param(interval) param(app)"
+
+  - expression: "wait for element {ref} to be disabled"
+    execute: "aux4 computer wait --element value(ref) --enabled false param(timeout) param(interval) param(app)"
+
+  - expression: "wait for element {ref} to have value {text} in {app}"
+    execute: "aux4 computer wait --element value(ref) --value value(text) param(timeout) param(interval) param(app)"
+
+  - expression: "wait for element {ref} to have value {text}"
+    execute: "aux4 computer wait --element value(ref) --value value(text) param(timeout) param(interval) param(app)"
+
+  - expression: "wait for change in region {region}"
+    execute: "aux4 computer wait --region value(region) --change true param(timeout) param(interval)"
+
+  - expression: "wait for region {region} to be stable for {duration}"
+    execute: "aux4 computer wait --region value(region) --stable value(duration) param(timeout) param(interval)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  # Playbook collects stdout until a step finishes. Always bound a watch.
+
+  - expression: "watch changes for {duration} in {app}"
+    execute: "aux4 computer watch --timeout value(duration) param(interval) param(limit) param(app)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "watch changes for {duration}"
+    execute: "aux4 computer watch --timeout value(duration) param(interval) param(limit) param(app)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "watch screen for {duration} in {app}"
+    execute: "aux4 computer screen watch --timeout value(duration) param(interval) param(limit) param(app)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "watch screen for {duration}"
+    execute: "aux4 computer screen watch --timeout value(duration) param(interval) param(limit) param(app)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "watch region {region} for {duration}"
+    execute: "aux4 computer screen watch --region value(region) --timeout value(duration) param(interval) param(limit)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  # Only session start selects an app or region. Later operations use the
+  # session name, even when the enclosing block sets an app.
+
+  - expression: "start session {name} in {app}"
+    execute: "aux4 computer session start --name value(name) param(control) param(interval) param(lifetime:timeout) param(app)"
+
+  - expression: "start session {name}"
+    execute: "aux4 computer session start --name value(name) param(control) param(interval) param(lifetime:timeout) param(app)"
+
+  - expression: "start session {name} for region {region}"
+    execute: "aux4 computer session start --name value(name) param(control) --region value(region) param(interval) param(lifetime:timeout)"
+
+  - expression: "list sessions"
+    execute: "aux4 computer session list"
+
+  - expression: "session info {name}"
+    execute: "aux4 computer session info --name value(name)"
+
+  - expression: "snapshot session {name}"
+    execute: "aux4 computer session snapshot --name value(name)"
+
+  - expression: "pause session {name}"
+    execute: "aux4 computer session pause --name value(name)"
+
+  - expression: "resume session {name}"
+    execute: "aux4 computer session resume --name value(name)"
+
+  - expression: "stop session {name}"
+    execute: "aux4 computer session stop --name value(name)"
+
+  - expression: "watch session {name} for {duration}"
+    execute: "aux4 computer watch --session value(name) --timeout value(duration) param(interval) param(limit)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "wait for change in session {name}"
+    execute: "aux4 computer wait --session value(name) --change true param(timeout) param(interval)"
+
+  - expression: "wait for session {name} to be stable for {duration}"
+    execute: "aux4 computer wait --session value(name) --stable value(duration) param(timeout) param(interval)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  # These are real foreground gestures. Keep "press {keys}" app-targeted.
+  # Release immediately, even if other steps ask for slow feedback.
+
+  - expression: "press key {key}"
+    execute: "aux4 computer keyboard press --key value(key) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+
+  - expression: "hold key {key} for {duration}"
+    execute: "aux4 computer keyboard hold --key value(key) --duration value(duration) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "key down {key}"
+    execute: "aux4 computer keyboard down --key value(key)"
+
+  - expression: "key up {key}"
+    execute: "aux4 computer keyboard up --key value(key)"
+
+  - expression: "mouse down {button}"
+    execute: "aux4 computer mouse down --button value(button)"
+
+  - expression: "mouse up {button}"
+    execute: "aux4 computer mouse up --button value(button)"
+
+  - expression: "hover at {x} {y}"
+    execute: "aux4 computer mouse hover --x=value(x) --y=value(y) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+    params:
+      x: -?\d+
+      y: -?\d+
+
+  - expression: "move mouse to {x} {y} over {duration}"
+    execute: "aux4 computer mouse move --x=value(x) --y=value(y) --duration value(duration) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+      x: -?\d+
+      y: -?\d+
+
+  - expression: "drag from {x} {y} to {toX} {toY} over {duration}"
+    execute: "aux4 computer mouse drag --x=value(x) --y=value(y) --toX=value(toX) --toY=value(toY) --duration value(duration) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+      x: -?\d+
+      y: -?\d+
+      toX: -?\d+
+      toY: -?\d+
+
+  - expression: "drag along {path} over {duration}"
+    execute: "aux4 computer mouse drag --path value(path) --duration value(duration) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "inspect element {ref}"
+    execute: "aux4 computer element inspect --element value(ref) param(app)"
+
+  - expression: "focus element {ref}"
+    execute: "aux4 computer element focus --element value(ref) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+
+  - expression: "hover element {ref}"
+    execute: "aux4 computer element hover --element value(ref) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+
+  - expression: "click element {ref}"
+    execute: "aux4 computer element click --element value(ref) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+
+  - expression: "expand element {ref}"
+    execute: "aux4 computer element expand --element value(ref) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+
+  - expression: "collapse element {ref}"
+    execute: "aux4 computer element collapse --element value(ref) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+
+  - expression: "invoke element {ref}"
+    execute: "aux4 computer element invoke --element value(ref) param(app) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+
+  - expression: "scroll element {ref}"
+    execute: "aux4 computer element scroll --element value(ref) param(app) param(direction) param(feedback) param(stable) param(expectText:expect-text) param(expectRole:expect-role) param(expectDialog:expect-dialog) param(verifyTimeout:timeout)"
+
+  - expression: "inspect at {x} {y}"
+    execute: "aux4 computer inspect --x=value(x) --y=value(y) param(app)"
+    params:
+      x: -?\d+
+      y: -?\d+
+
+  - expression: "screen pixel at {x} {y}"
+    execute: "aux4 computer screen pixel --x=value(x) --y=value(y) param(input)"
+    params:
+      x: -?\d+
+      y: -?\d+
+
+  - expression: "screen inspect at {x} {y}"
+    execute: "aux4 computer screen inspect --x=value(x) --y=value(y) param(input)"
+    params:
+      x: -?\d+
+      y: -?\d+
+
+  - expression: "locate image {image}"
+    execute: "aux4 computer screen find --image value(image) param(threshold) param(input)"
+
+  - expression: "locate text {text}"
+    execute: "aux4 computer screen find --text value(text) param(input)"
+
+  - expression: "compare images {before} and {after}"
+    execute: "aux4 computer screen diff --before value(before) --after value(after)"
+
+  - expression: "stream screen for {duration}"
+    execute: "aux4 computer screen stream param(region) param(interval) --timeout value(duration) param(limit)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "watch clipboard for {duration}"
+    execute: "aux4 computer clipboard watch param(interval) --timeout value(duration) param(limit)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "watch events for {duration}"
+    execute: "aux4 computer event watch --timeout value(duration) param(limit)"
+    params:
+      duration: \d+(?:\.\d+)?(?:ms|s|m)
+
+  - expression: "clipboard write {text}"
+    execute: "aux4 computer clipboard write --text value(text)"
+
+  - expression: "clipboard from file {file}"
+    execute: "aux4 computer clipboard write --file value(file)"
+
+  - expression: "clipboard to file {output}"
+    execute: "aux4 computer clipboard read --output value(output)"
+
+  - expression: "clipboard formats"
+    execute: "aux4 computer clipboard formats"
+
+  - expression: "clipboard clear"
+    execute: "aux4 computer clipboard clear"
+
+  - expression: "highlight element {ref}"
+    execute: "aux4 computer overlay highlight --element value(ref) param(app) param(duration)"
+
+  - expression: "circle at {x} {y} radius {radius}"
+    execute: "aux4 computer overlay circle --x=value(x) --y=value(y) --radius value(radius) param(duration)"
+    params:
+      x: -?\d+
+      y: -?\d+
+      radius: -?\d+
+
+  - expression: "arrow from {x} {y} to {toX} {toY}"
+    execute: "aux4 computer overlay arrow --x=value(x) --y=value(y) --toX=value(toX) --toY=value(toY) param(duration)"
+    params:
+      x: -?\d+
+      y: -?\d+
+      toX: -?\d+
+      toY: -?\d+
+
+  - expression: "rectangle at {x} {y} size {width} {height}"
+    execute: "aux4 computer overlay rectangle --x=value(x) --y=value(y) --width value(width) --height value(height) param(duration)"
+    params:
+      x: -?\d+
+      y: -?\d+
+      width: -?\d+
+      height: -?\d+
+
+  - expression: "show text {text} at {x} {y}"
+    execute: "aux4 computer overlay text --x=value(x) --y=value(y) --text value(text) param(duration)"
+    params:
+      x: -?\d+
+      y: -?\d+
+
+  - expression: "draw path {path}"
+    execute: "aux4 computer overlay draw --path value(path) param(duration)"
+
+  - expression: "clear overlay"
+    execute: "aux4 computer overlay clear"
+
+  - expression: "run {action} with {args} in session {name}"
+    execute: "aux4 computer session execute --name value(name) --action value(action) --args value(args)"

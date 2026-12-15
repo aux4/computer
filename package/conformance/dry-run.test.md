@@ -81,3 +81,53 @@ AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" process start --
 ```expect
 {"dryRun":true,"command":"demo"}
 ```
+
+## foreground controls and observation
+
+### should support a timed hold and button events without touching the desktop
+
+```execute
+export AUX4_COMPUTER_DRY_RUN=1
+aux4 computer "$AUX4_COMPUTER_PROVIDER" keyboard hold shift --duration 220ms | jq -c '{action,key,duration,dryRun}'
+aux4 computer "$AUX4_COMPUTER_PROVIDER" mouse down --button right | jq -c '{action,button,dryRun}'
+aux4 computer "$AUX4_COMPUTER_PROVIDER" mouse up --button right | jq -c '{action,button,dryRun}'
+```
+
+```expect
+{"action":"keyboard hold","key":"shift","duration":"220ms","dryRun":true}
+{"action":"mouse down","button":"right","dryRun":true}
+{"action":"mouse up","button":"right","dryRun":true}
+```
+
+### should forward extended waits to the shared observer
+
+```execute
+aux4 computer "$AUX4_COMPUTER_PROVIDER" wait --stable invalid 2>&1 | jq -r '.error | contains("--stable")'
+```
+
+```expect
+true
+```
+
+### should keep dry runs free of observation side effects
+
+```execute
+AUX4_COMPUTER_DRY_RUN=1 aux4 computer "$AUX4_COMPUTER_PROVIDER" mouse click --x 5 --y 7 --feedback changes | jq -c '{dryRun,changed,state}'
+```
+
+```expect
+{"dryRun":true,"changed":null,"state":null}
+```
+
+### should route native element actions without reporting a verified dry run
+
+```execute
+export AUX4_COMPUTER_DRY_RUN=1
+for action in focus invoke expand collapse; do
+  aux4 computer "$AUX4_COMPUTER_PROVIDER" element "$action" --element 0.3 --expect-text Saved --timeout 1s
+done | jq -sc '[length, all(.[]; .dryRun and .executed == false and .verified == false)]'
+```
+
+```expect
+[4,true]
+```

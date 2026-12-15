@@ -6,10 +6,15 @@ import (
 	"os/exec"
 	"os/signal"
 	"strings"
+	"time"
 )
 
 // Use complete paths so read-only group members remain available while stopped.
 var stateChanging = map[string]bool{
+	"element focus": true, "element expand": true, "element collapse": true, "element invoke": true, "element scroll": true, "element hover": true,
+	"clipboard clear": true, "clipboard write": true, "overlay highlight": true, "overlay rectangle": true, "overlay text": true, "overlay arrow": true, "overlay circle": true, "overlay draw": true,
+	"mouse down": true, "mouse up": true, "mouse hover": true,
+	"keyboard down": true, "keyboard up": true, "keyboard hold": true, "keyboard press": true,
 	"mouse click": true, "mouse move": true, "mouse drag": true, "mouse scroll": true,
 	"keyboard type": true, "keyboard shortcut": true,
 	"app open": true, "app focus": true, "app quit": true, "app hide": true, "app unhide": true,
@@ -82,7 +87,33 @@ func cmdDispatch(args []string) int {
 		fail(map[string]any{"error": "Button labels require the Linux provider. Inspect state and use --element instead."})
 	}
 
+	if command == "watch" || command == "screen watch" || command == "wait" && extraWait(flags) {
+		if command == "screen watch" {
+			flags["source"] = "screen"
+		}
+		if e := observe(provider, flags, command != "wait"); e != nil {
+			fail(observation{"error": e.Error(), "command": command})
+		}
+		return 0
+	}
 	action := formattedAction(command)
+	feedback := flags["feedback"]
+	stable, err := duration(flags, "stable", 0)
+	if err != nil || stable > 30*time.Second {
+		fail(observation{"error": "use a positive --stable duration up to 30s"})
+	}
+	if action {
+		switch feedback {
+		case "", "none", "auto", "changes", "state", "screen":
+		default:
+			fail(observation{"error": "unknown --feedback mode"})
+		}
+		if stable > 0 && (feedback == "none" || feedback == "screen") {
+			fail(observation{"error": "--stable requires state, changes or auto feedback"})
+		}
+		flagArgv = removeFlagPair(removeFlagPair(flagArgv, "feedback"), "stable")
+	}
+
 	format := flags["format"]
 	if format == "" {
 		format = "interactive"
@@ -95,7 +126,7 @@ func cmdDispatch(args []string) int {
 		delete(flags, "format")
 	}
 	if isStateChanging(command, flags) {
-		if reason := stopReason(); reason != "" {
+		if reason := stopReason(); reason != "" && !releasingHeld(command, flags) {
 			entry := map[string]any{
 				"ts": nowTS(), "provider": provider, "command": command, "args": logArgs(flags),
 				"result": "error", "error": "stopped: " + reason, "stopped": true, "source": "core",
@@ -116,6 +147,57 @@ func cmdDispatch(args []string) int {
 		}
 	}
 
+	verify := action && flags["expect-text"]+flags["expect-role"]+flags["expect-dialog"] != ""
+	if action {
+		flagArgv = removeFlagPair(flagArgv, "timeout")
+	}
+	if verify {
+		for _, key := range []string{"expect-text", "expect-role", "expect-dialog", "timeout"} {
+			flagArgv = removeFlagPair(flagArgv, key)
+		}
+		if feedback == "" {
+			feedback = "changes"
+		}
+	}
+	if sharedInput(command, flags) || extension(command, flags) {
+		var render func([]byte) (string, error)
+		if feedback != "" && feedback != "none" || stable > 0 {
+			if feedback == "" {
+				feedback = "state"
+			}
+			render = prepareFeedback(provider, flags, feedback, stable)
+		}
+		if verify {
+			render = verification(provider, flags, render)
+		}
+		result, e := extendedAction(provider, command, flags)
+		if !isStateChanging(command, flags) {
+			if e != nil {
+				fail(observation{"error": e.Error()})
+			}
+			if result != nil {
+				printJSON(result)
+			}
+			return 0
+		}
+		entry := observation{"command": command, "provider": provider, "source": "core", "ts": nowTS(), "result": "ok"}
+		if e != nil {
+			entry["error"] = e.Error()
+			entry["result"] = "error"
+			appendActionLog(entry)
+			fail(entry)
+		}
+		if result["dryRun"] != true {
+			appendActionLog(entry)
+		}
+		if render != nil {
+			out, _ := render(marshal(result))
+			fmt.Println(out)
+		} else {
+			printJSON(result)
+		}
+		return 0
+	}
 	if command == "state" || command == "screen ocr" || action {
 		// Native packages expose a raw JSON branch. Select it explicitly so
 		// their public default can use the same formatter without recursion.
@@ -142,10 +224,20 @@ func cmdDispatch(args []string) int {
 	// intact instead of attaching a warning about a missing app view.
 	pointerOnly := command == "mouse move" || command == "mouse drag" ||
 		(command == "mouse scroll" && flags["app"] == "" && flags["x"] == "" && flags["y"] == "" && flags["mode"] != "background")
-	if format == "interactive" && action && !pointerOnly && isStateChanging(command, flags) && !(command == "clipboard copy" && flags["text"] != "") {
-		return execObservation(argv, func(data []byte) (string, error) {
-			return withState(data, flags["app"], func(app string) ([]byte, bool) { return inspectAfter(provider, app) })
-		})
+	if action && (feedback != "" || stable > 0 || format == "interactive" && !pointerOnly && !(command == "clipboard copy" && flags["text"] != "")) {
+		if feedback == "" {
+			feedback = "auto"
+		}
+		var render func([]byte) (string, error)
+		if feedback != "none" {
+			render = prepareFeedback(provider, flags, feedback, stable)
+		}
+		if verify {
+			render = verification(provider, flags, render)
+		}
+		if render != nil {
+			return execObservation(argv, render)
+		}
 	}
 	if format == "interactive" && (command == "screen ocr" || command == "state") {
 		if command == "screen ocr" {

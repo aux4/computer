@@ -26,6 +26,25 @@ func main() {
 	}
 	args := os.Args[2:]
 	switch os.Args[1] {
+	case "show-overlay":
+		showOverlay(args)
+	case "hold-input":
+		ownHold(args)
+	case "observe-session":
+		if err := serveSession(args); err != nil {
+			fail(observation{"error": err.Error()})
+		}
+	case "session":
+		if len(args) < 2 {
+			fail(observation{"error": "expected session operation and provider"})
+		}
+		f, e := parseFlags(args[2:])
+		if e == nil {
+			e = sessionCommand(args[0], resolveProvider(args[1]), f)
+		}
+		if e != nil {
+			fail(observation{"error": e.Error()})
+		}
 	case "process":
 		cmdProcess(args)
 	case "dispatch":

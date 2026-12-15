@@ -91,6 +91,28 @@ resolves through `find`. Dispatches to a fake provider (via `AUX4_COMPUTER_PROVI
           "help": {
             "text": "Click, move, drag, scroll or read the pointer position"
           }
+        },
+        {
+          "name": "state",
+          "execute": [
+            "printf '{\"app\":{\"name\":\"%s\",\"frontmost\":true},\"elements\":[{\"ref\":\"0.3\",\"role\":\"Edit\",\"enabled\":true,\"value\":\"Ready\"}],\"dialog\":null}\\n' values(app)"
+          ],
+          "help": {
+            "text": "Simulated state",
+            "variables": [
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "keyboard",
+          "execute": [
+            "profile:computer:fake:keyboard"
+          ]
         }
       ]
     },
@@ -208,6 +230,32 @@ resolves through `find`. Dispatches to a fake provider (via `AUX4_COMPUTER_PROVI
           }
         }
       ]
+    },
+    {
+      "name": "computer:fake:keyboard",
+      "commands": [
+        {
+          "name": "type",
+          "execute": [
+            "printf '{\"typed\":\"%s\",\"app\":\"%s\"}\\n' values(text, app)"
+          ],
+          "help": {
+            "text": "Simulated type",
+            "variables": [
+              {
+                "name": "text",
+                "text": "text",
+                "default": ""
+              },
+              {
+                "name": "app",
+                "text": "app",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }
@@ -295,4 +343,132 @@ exit=1
 
 ```error:partial
 No element matching 'Nope' found
+```
+
+## observation
+
+### should honor app overrides and distinguish a dialog condition from literal text
+
+```file:observe.txt
+on context computer with app "Editor" with timeout "2s" with interval "25ms"
+  wait until stable for 50ms
+  wait for focus in "Other App"
+  wait for dialog to disappear
+  wait for element "0.3" to be enabled
+  wait for element "0.3" to have value "Ready"
+  wait for "dialog"
+  verify text "Ready"
+end of context
+```
+
+```execute
+AUX4_COMPUTER_PROVIDER=fake aux4 playbook execute observe.txt | jq -Rr '(fromjson? | .state.app.name + (if .stable then " stable" else "" end)) // .'
+```
+
+```expect
+Editor stable
+Other App
+Editor
+Editor
+Editor
+wait text=dialog app=Editor
+wait text=Ready app=Editor
+```
+
+### should scope feedback to the block and retain the original action receipt
+
+```file:feedback.txt
+on context computer with app "Editor" with feedback "changes" with stable "40ms"
+  type "hello" in "Other App"
+end of context
+on context computer with app "Editor" with feedback "none"
+  type "world"
+end of context
+```
+
+```execute
+AUX4_COMPUTER_PROVIDER=fake aux4 playbook execute feedback.txt | jq -cS .
+```
+
+```expect
+{"app":"Other App","changed":false,"changes":[],"stable":true,"typed":"hello"}
+{"app":"Editor","typed":"world"}
+```
+
+### should read a named session without passing the block app to its consumers
+
+```file:session.txt
+on context computer with app "Editor" with interval "100ms" with lifetime "15s" with timeout "3s"
+  start session "editor"
+  wait for session "editor" to be stable for 50ms
+  snapshot session "editor"
+  watch session "editor" for 150ms
+  pause session "editor"
+  resume session "editor"
+  session info "editor"
+  stop session "editor"
+end of context
+```
+
+```execute
+export AUX4_COMPUTER_STATE_DIR="$PWD/playbook-state" AUX4_COMPUTER_PROVIDER=fake
+trap 'aux4 computer session stop editor >/dev/null 2>&1 || true' EXIT
+aux4 playbook execute session.txt | jq -sc '[length, .[0].target.app, .[1].stable, .[2].state.elements[0].value, .[3].paused, .[4].paused, .[5].name, .[6].paused]'
+```
+
+```expect
+[7,"Editor",true,"Ready",true,false,"editor",true]
+```
+
+## foreground input
+
+### should preserve the gesture order and duration in dry runs
+
+```file:gestures.txt
+on context computer
+  press key "enter"
+  key down "shift"
+  hold key "space" for 150ms
+  key up "shift"
+  hover at -10 20
+  mouse down "left"
+  move mouse to 25 45 over 0.5s
+  mouse up "left"
+  drag from 1 2 to 3 4 over 1s
+  drag along "my path.json" over 300ms
+end of context
+```
+
+```file:my path.json
+[{"x":1,"y":2},{"x":50,"y":65}]
+```
+
+```execute
+AUX4_COMPUTER_PROVIDER=fake AUX4_COMPUTER_DRY_RUN=1 aux4 playbook execute gestures.txt | jq -sc '[.[].action], [.[2].duration, .[4].to.x, .[6].duration, .[8].to.y, .[9].to.x, all(.[]; .dryRun)]'
+```
+
+```expect
+["keyboard press","keyboard down","keyboard hold","keyboard up","mouse hover","mouse down","mouse move","mouse up","mouse drag","mouse drag"]
+["150ms",-10,"500ms",4,50,true]
+```
+
+## Visual guidance and clipboard files
+
+### should route annotations and clipboard writes through the shared dry run
+
+```file:guidance.txt
+on context computer
+  circle at 100 120 radius 30
+  arrow from 10 20 to 100 120
+  show text "Click here" at 50 60
+  clipboard from file "example.png"
+end of context
+```
+
+```execute
+AUX4_COMPUTER_PROVIDER=fake AUX4_COMPUTER_DRY_RUN=1 aux4 playbook execute guidance.txt | jq -sc '[.[].action]'
+```
+
+```expect
+["overlay circle","overlay arrow","overlay text","clipboard write"]
 ```
